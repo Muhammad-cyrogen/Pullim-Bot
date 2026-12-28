@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pullim (@pullimbot) — progress</title>
+<style>
+  :root{--ink:#17223B;--paper:#F7F5EF;--soft:#5A6478;--line:#E2DCCF;--card:#fff;--accent:#C85A17;--ok:#1F7A4D;--okbg:#E4F2EA}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  main{max-width:960px;margin:0 auto;padding:48px 24px 64px}
+  .eyebrow{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 8px}
+  h1{font-size:34px;line-height:1.15;margin:0}
+  .holat{color:var(--soft);margin:8px 0 0;font-size:18px}
+  .hero{display:flex;gap:32px;align-items:center;margin:32px 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+  .ring{flex:none;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) 57.6deg,var(--line) 0)}
+  .ring div{width:104px;height:104px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:30px;font-weight:800}
+  .hero-son{font-size:20px;margin:0}
+  .hero-son b{font-size:28px}
+  .hero p.kichik{color:var(--soft);margin:6px 0 0}
+  h2{font-size:20px;margin:0 0 12px}
+  .grid{display:grid;gap:16px}
+  .sprint{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+  .sprint.joriy{border:2px solid var(--accent)}
+  .sprint summary{list-style:none;cursor:pointer}
+  .sprint summary::-webkit-details-marker{display:none}
+  .sp-top{display:flex;justify-content:space-between;gap:12px;align-items:center}
+  .sp-nom{font-weight:700;font-size:18px}
+  .sp-maqsad{color:var(--soft);margin:6px 0 0}
+  .sp-son{color:var(--soft);margin:6px 0 0;font-size:14px}
+  .bar{height:10px;background:var(--line);border-radius:99px;margin-top:14px;overflow:hidden}
+  .fill{height:100%;background:var(--accent);border-radius:99px}
+  .tugadi .fill{background:var(--ok)}
+  .pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--line);color:var(--ink);white-space:nowrap}
+  .pill.tugadi{background:var(--okbg);color:var(--ok)}
+  .pill.joriy{background:var(--accent);color:#fff}
+  .tasks{list-style:none;padding:0;margin:16px 0 0;border-top:1px solid var(--line)}
+  .tasks li{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+  .tasks li.ok span:last-child{color:var(--soft);text-decoration:line-through}
+  .box{flex:none;width:22px;height:22px;border:2px solid var(--line);border-radius:6px;display:grid;place-items:center;font-size:14px;color:#fff}
+  .tasks li.ok .box{background:var(--ok);border-color:var(--ok)}
+  .bosh{color:var(--soft)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:16px}
+  .panel p{margin:0}
+  .log{list-style:none;padding:0;margin:0}
+  .log li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:12px}
+  .log li:last-child{border-bottom:none}
+  .log-s{flex:none;font-weight:700;color:var(--accent)}
+  code{background:#F1EDE4;padding:1px 6px;border-radius:5px;font-size:.92em}
+  footer{color:var(--soft);font-size:13px;margin-top:40px}
+  @media (max-width:600px){.hero{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Loyiha progressi</p>
+  <h1>Pullim (@pullimbot)</h1>
+  <p class="holat">Hozir: SPRINT 2 — xotira</p>
+
+  <div class="hero">
+    <div class="ring" role="img" aria-label="16 foiz bajarildi"><div>16%</div></div>
+    <div>
+      <p class="hero-son"><b>5</b> / 32 task bajarildi</p>
+      <p class="kichik">1 / 6 sprint yakunlangan</p>
+    </div>
+  </div>
+
+  <h2>Sprintlar</h2>
+  <div class="grid">
+      <details class="sprint tugadi">
+        <summary>
+          <div class="sp-top">
+            <span class="sp-nom">SPRINT 1 — kesim</span>
+            <span class="pill tugadi">Tugadi</span>
+          </div>
+          <p class="sp-maqsad">Motor amalni (chatga qisqa matn bilan xarajat kiritish) boshidan oxirigacha bitta vertikal kesimda ishlatib ko'rish — Telegram xabari → mantiq → PostgreSQL saqlash → tasdiq javobi.</p>
+          <div class="bar"><div class="fill" style="width:100%"></div></div>
+          <p class="sp-son">5 / 5 task · 100%</p>
+        </summary>
+        <ul class="tasks"><li class="ok"><span class="box">✓</span><span>TypeScript + Node.js (<code>grammY</code>) va <code>Drizzle ORM</code> loyiha skeletini sozlash, <code>.env</code> namuna fayli bilan lokal long-polling rejimida botni ishga tushirish</span></li><li class="ok"><span class="box">✓</span><span><code>Supabase</code> PostgreSQL ulanishini sozlash va minimal <code>transactions</code> jadvalini yaratish (faqat kesim uchun yetarli maydonlar) + 4 ta namuna seed yozuv qo'shish</span></li><li class="ok"><span class="box">✓</span><span>Minimal matn parserini yozish: <code>kofe 18000</code> yoki <code>18000 kofe</code> ko'rinishidagi xabardan nom va summani ajratib olish</span></li><li class="ok"><span class="box">✓</span><span>Motor amal handlerini ulash: xabar kelganda xarajatni bazaga yozish va chatga darhol qisqa tasdiq javobini (<code>✅ Saqlandi: kofe — 18 000</code>) qaytarish</span></li><li class="ok"><span class="box">✓</span><span><code>/list</code> sinov buyrug'i bilan bazada saqlangan oxirgi xarajatlar ro'yxatini (seed + yangi yozilganlar) chatda ko'rsatish</span></li></ul>
+      </details>
+      <details class="sprint joriy" open>
+        <summary>
+          <div class="sp-top">
+            <span class="sp-nom">SPRINT 2 — xotira</span>
+            <span class="pill joriy">Hozirgi</span>
+          </div>
+          <p class="sp-maqsad">To'liq ma'lumot modelini yaratish, kategoriya lug'ati va tugmalar menyusini qo'shish hamda Bugun/Hafta/Oy hisobotlarini matn va PNG grafik ko'rinishida chiqarish.</p>
+          <div class="bar"><div class="fill" style="width:0%"></div></div>
+          <p class="sp-son">0 / 6 task · 0%</p>
+        </summary>
+        <ul class="tasks"><li class=""><span class="box"></span><span>PRD'dagi to'liq ma'lumot modelini (<code>users</code>, <code>budget_periods</code>, <code>categories</code>, <code>transactions</code>, <code>savings_goals</code>) <code>Drizzle ORM</code> migratsiyasi bilan kengaytirish (S1'dagi mavjud yozuvlar saqlanib qolsin)</span></li><li class=""><span class="box"></span><span>Boshlang'ich tayyor kategoriyalar (ovqat, yo'lkira, ijara, o'qish, ko'ngilochar, sog'liq, boshqa) va kalit so'zlar lug'atini seed qilish hamda avtomatik kategoriya aniqlash parserini ulash</span></li><li class=""><span class="box"></span><span>Pastki tugmalar menyusini (<code>➕ Xarajat</code>, <code>💰 Daromad</code>, <code>📊 Hisobot</code>, <code>🎯 Maqsadlar</code>, <code>⚙️ Sozlamalar</code>) va tugma orqali xarajat kiritish oqimini yaratish</span></li><li class=""><span class="box"></span><span>Har bir saqlangan xarajat javobi ostiga <code>Kategoriya</code>, <code>Tahrirlash</code>, <code>O'chirish</code> inline tugmalarini qo'shish (oxirgi yozuvni darhol tuzatish/o'chirish)</span></li><li class=""><span class="box"></span><span><code>Bugun / Shu hafta / Shu oy</code> kesimida kategoriyalar bo'yicha matnli hisobot servisini yozish</span></li><li class=""><span class="box"></span><span>SVG + <code>@resvg/resvg-js</code> yordamida kategoriyalar ulushini ko'rsatuvchi ichki PNG diagramma generatorini yaratib hisobot xabariga biriktirish</span></li></ul>
+      </details>
+      <details class="sprint kutmoqda">
+        <summary>
+          <div class="sp-top">
+            <span class="sp-nom">SPRINT 3 — auth</span>
+            <span class="pill kutmoqda">Kutmoqda</span>
+          </div>
+          <p class="sp-maqsad">Har bir Telegram foydalanuvchisi <code>/start</code> orqali o'z byudjetini sozlasin, shaxsiy yozuvlar to'liq ajratilsin va Admin roli faqat ruxsat etilgan umumiy amallarni bajara olsin.</p>
+          <div class="bar"><div class="fill" style="width:0%"></div></div>
+          <p class="sp-son">0 / 5 task · 0%</p>
+        </summary>
+        <ul class="tasks"><li class=""><span class="box"></span><span><code>/start</code> tezkor qadamli sozlash (onboarding) oqimini yaratish: oylik byudjet summasi, asosiy valyuta (<code>UZS</code> yoki <code>USD</code>), byudjet boshlanish kuni (1–28) va kunlik eslatma soati</span></li><li class=""><span class="box"></span><span>Sozlamalar (<code>⚙️ Sozlamalar</code>) menyusida oylik byudjet, valyuta, boshlanish kuni va eslatma vaqtini keyinroq o'zgartirish imkonini qo'shish</span></li><li class=""><span class="box"></span><span>Barcha baza so'rovlarini <code>telegram_id</code> bo'yicha qat'iy izolyatsiya qilish — bir foydalanuvchi boshqasining yozuvini ko'ra olmasligi va o'chira olmasligini ta'minlash</span></li><li class=""><span class="box"></span><span>Admin roli himoyasini (<code>.env</code>dagi <code>ADMIN_IDS</code> orqali) va <code>/admin</code> buyrug'ini yaratish: faqat jami va haftalik faol foydalanuvchilar sonini ko'rish hamda barchaga e'lon yuborish tayyorligi (shaxsiy xarajatlar umuman ko'rinmaydi)</span></li><li class=""><span class="box"></span><span><code>Yordam / Aloqa</code> tugmasini (admin Telegram akkauntiga havola) va <code>/delete</code> buyrug'ini (ikki bosqichli tasdiq bilan foydalanuvchining barcha yozuvlarini kaskad o'chirish) qo'shish</span></li></ul>
+      </details>
+      <details class="sprint kutmoqda">
+        <summary>
+          <div class="sp-top">
+            <span class="sp-nom">SPRINT 4 — chuqurlik</span>
+            <span class="pill kutmoqda">Kutmoqda</span>
+          </div>
+          <p class="sp-maqsad">Dinamik kunlik limit, limit ogohlantirishlari, qo'shimcha daromad, ko'p maqsadli jamg'arma va chegaraviy holatlar real hayotdagi barcha ssenariylarda xatosiz ishlashini ta'minlash.</p>
+          <div class="bar"><div class="fill" style="width:0%"></div></div>
+          <p class="sp-son">0 / 6 task · 0%</p>
+        </summary>
+        <ul class="tasks"><li class=""><span class="box"></span><span>Dinamik kunlik limit servisini yozish (<code>qolgan oylik byudjet / davr oxirigacha qolgan kunlar</code>) va har bir xarajat javobida yangilangan kunlik qoldiqni ko'rsatish</span></li><li class=""><span class="box"></span><span>Kunlik limitning 80% va 100% chegarasidan oshganda darhol ogohlantirish xabarini chiqarish (xarajat yozish to'xtatilmaydi, minus balans to'g'ri ko'rsatiladi)</span></li><li class=""><span class="box"></span><span>Qo'shimcha daromad (<code>+150000 stipendiya</code> yoki <code>💰 Daromad</code> tugmasi) kiritish va joriy oylik byudjet hamda kunlik limitni darhol qayta hisoblash</span></li><li class=""><span class="box"></span><span>Ko'p maqsadli jamg'arma (<code>🎯 Maqsadlar</code>) oqimini to'liq qurish: maqsad yaratish, oylik qoldiqdan pul ajratish, progress ko'rsatish, 100% da <code>Yakunlandi</code>ga o'tkazish, pulni qaytarib olish va maqsadni bekor qilish (balansga qaytarish yoki qaytarilmasdan yopish tanlovi bilan)</span></li><li class=""><span class="box"></span><span>Yangi oylik byudjet davriga o'tish mantig'ini yozish: eski davrni yopish, yangi davr ochish va ortib qolgan musbat summani tanlangan maqsadga o'tkazish tugmasini tayyorlash</span></li><li class=""><span class="box"></span><span>Chegaraviy holatlar va birlik testlarini (unit tests) yozish: noto'g'ri matn formati, 0 yoki manfiy summa, 29–31 sanalardagi oy almashishi, bo'sh hisobot va maqsadga qoldiqdan ko'p pul ajratish</span></li></ul>
+      </details>
+      <details class="sprint kutmoqda">
+        <summary>
+          <div class="sp-top">
+            <span class="sp-nom">SPRINT 5 — bildirishnoma</span>
+            <span class="pill kutmoqda">Kutmoqda</span>
+          </div>
+          <p class="sp-maqsad">Bot foydalanuvchilar bilan o'zi bog'lansin — tanlangan soatda kunlik eslatma yuborsin, yangi oy kunida qoldiqni jamg'armaga taklif qilsin va admin e'lonlarini xavfsiz tarqatsin.</p>
+          <div class="bar"><div class="fill" style="width:0%"></div></div>
+          <p class="sp-son">0 / 4 task · 0%</p>
+        </summary>
+        <ul class="tasks"><li class=""><span class="box"></span><span>Vaqt zonasi qarorini (<code>UTC+5</code> standart yoki sozlanadigan) yakunlab, <code>DECISIONS.md</code>'ga yozish va eslatma tekshiruv endpointini (<code>CRON_SECRET</code> bilan himoyalangan) yaratish</span></li><li class=""><span class="box"></span><span><code>Supabase pg_cron</code> jadvalini sozlash — har soatda rejalashtirilgan endpointni chaqirib, shu soatga eslatma qo'ygan foydalanuvchilarga kunlik xarajat eslatmasini yuborish (o'sha kuni allaqachon xarajat yozganlarni bezovta qilmaslik yoki qisqa kun yakuni berish)</span></li><li class=""><span class="box"></span><span>Har kuni foydalanuvchining byudjet boshlanish kunini tekshiruvchi fon vazifasini ulash: yangi oy ochib, o'tgan oydan ortib qolgan pul bo'lsa &quot;Jamg'armaga o'tkazaymi?&quot; inline tugmali xabarini yuborish</span></li><li class=""><span class="box"></span><span>Admin broadcast (<code>/admin</code> -&gt; <code>E'lon yuborish</code>) mexanizmini yaratish: tasdiqlash bosqichi, Telegram rate-limit'ga mos kechikish, botni bloklagan foydalanuvchilarni xatosiz o'tkazib yuborish va yakuniy yetkazish hisoboti (nechta yetdi / nechta bloklagan)</span></li></ul>
+      </details>
+      <details class="sprint kutmoqda">
+        <summary>
+          <div class="sp-top">
+            <span class="sp-nom">SPRINT 6 — ishga-tushirish</span>
+            <span class="pill kutmoqda">Kutmoqda</span>
+          </div>
+          <p class="sp-maqsad"><code>ByudjetBot</code>ni bepul production muhitga chiqarish, zaxira nusxa va monitoringni yo'lga qo'yish hamda birinchi 10–20 ta real foydalanuvchiga ochish.</p>
+          <div class="bar"><div class="fill" style="width:0%"></div></div>
+          <p class="sp-son">0 / 6 task · 0%</p>
+        </summary>
+        <ul class="tasks"><li class=""><span class="box"></span><span><code>Vercel</code> serverless webhook endpointini (Telegram secret token tekshiruvi bilan) sozlash va production muhitga deploy qilish</span></li><li class=""><span class="box"></span><span><code>GitHub Actions</code> CI ish oqimini sozlash: har pushda TypeScript tur tekshiruvi va unit testlar ishlashi</span></li><li class=""><span class="box"></span><span><code>GitHub Actions</code> jadvali orqali <code>Supabase</code> PostgreSQL bazasining muntazam zaxira nusxasini (backup) olish va tekshirish</span></li><li class=""><span class="box"></span><span>Healthcheck endpoint, xatolar logi va kutilmagan xato bo'lganda adminga Telegram orqali tezkor ogohlantirish yuborish monitoringini ulash</span></li><li class=""><span class="box"></span><span><code>@BotFather</code>da bot tavsifi, buyruqlar ro'yxati (<code>/start</code>, <code>/report</code>, <code>/goals</code>, <code>/settings</code>, <code>/help</code>, <code>/delete</code>) va profil rasmini sozlash</span></li><li class=""><span class="box"></span><span>Birinchi 10–20 kursdosh va do'stlarga botni ulashish, ilk 3–7 kunlik real foydalanishda chiqqan xatolarni tuzatish va dastlabki faollikni tekshirish</span></li></ul>
+      </details></div>
+  
+  <section class="panel"><h2>Oxirgi hisobotlar</h2><ul class="log"><li><span class="log-s">S1</span>2026-12-28: S1 kesim to'liq yakunlandi — grammY + Drizzle skeleti, Supabase transactions jadvali, 4 ta seed, matn parseri (6/6 test), motor amal va /list jonli tekshiruvdan o'tdi (src/db/schema.ts, src/services/expense-parser.ts, src/bot/handlers/expense.ts, src/bot/handlers/list.ts)</li></ul></section>
+
+  <footer>Bu sahifa sprints/ fayllaridan avtomatik yasaladi — qo'lda tahrirlamang. projectbuilder plugin</footer>
+</main>
+</body>
+</html>
