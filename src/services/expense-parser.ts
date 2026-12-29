@@ -110,3 +110,66 @@ export function parseExpenseText(input: string): ParsedExpense | null {
 
   return null;
 }
+
+export const DEFAULT_INCOME_TITLE = "Qo'shimcha daromad";
+
+export function parseIncomeText(input: string): ParsedExpense | null {
+  const text = input.trim();
+  if (!text.startsWith('+')) {
+    return null;
+  }
+
+  const body = text.slice(1).trim();
+  if (!body || body.startsWith('+') || body.startsWith('-')) {
+    return null;
+  }
+
+  const full = parseExpenseText(body);
+  if (full) {
+    return full;
+  }
+
+  const amountOnly = parseAmountOnly(body);
+  if (amountOnly !== null) {
+    return {
+      title: DEFAULT_INCOME_TITLE,
+      amount: amountOnly,
+    };
+  }
+
+  return null;
+}
+
+export function parseIncomeInput(input: string): ParsedExpense | null {
+  const text = input.trim();
+  if (!text || text.startsWith('/')) {
+    return null;
+  }
+
+  if (text.startsWith('+')) {
+    return parseIncomeText(text);
+  }
+
+  const full = parseExpenseText(text);
+  if (full) {
+    return full;
+  }
+
+  const amountOnly = parseAmountOnly(text);
+  if (amountOnly !== null) {
+    return {
+      title: DEFAULT_INCOME_TITLE,
+      amount: amountOnly,
+    };
+  }
+
+  return null;
+}
+
+export function hasNonPositiveAmountHint(input: string): boolean {
+  const text = input.trim();
+  if (!text || text.startsWith('/')) {
+    return false;
+  }
+  return /(?:^|\s)-\s*\d/.test(text) || /(?:^|\s)0(?:[.,]0+)?(?:\s*(?:ming|mln)|[km])?(?:$|\s)/i.test(text);
+}

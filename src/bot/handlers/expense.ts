@@ -1,14 +1,22 @@
 import type { Context } from 'grammy';
 import type { CurrencyCode } from '../../db/schema.js';
+import {
+  formatBudgetSummaryLines,
+  getBudgetStatus,
+  type BudgetStatus,
+} from '../../services/budget.js';
 import { formatCategoryLabel } from '../../services/categories.js';
-import { parseAmountOnly, parseExpenseText } from '../../services/expense-parser.js';
+import {
+  hasNonPositiveAmountHint,
+  parseAmountOnly,
+  parseExpenseText,
+} from '../../services/expense-parser.js';
 import {
   createTransaction,
   getTransactionByIdForUser,
   updateTransactionDetails,
   type TransactionWithCategory,
 } from '../../services/transactions.js';
-import { getUserByTelegramId } from '../../services/users.js';
 import { formatCurrency } from '../../utils/format.js';
 import {
   buildCancelFlowKeyboard,
@@ -16,6 +24,8 @@ import {
 } from '../keyboards.js';
 import { clearUserState, getUserState } from '../state.js';
 import { handleAdminTextInput } from './admin.js';
+import { handleGoalTextInput, notifyPeriodRollover } from './goals.js';
+import { handleIncomeTextInput, handleQuickIncomeMessage } from './income.js';
 import { handleOnboardingTextInput } from './onboarding.js';
 import { handleSettingsTextInput } from './settings.js';
 
@@ -23,14 +33,21 @@ export function formatExpenseCard(
   tx: TransactionWithCategory,
   header = '✅ Saqlandi',
   currency: CurrencyCode = 'UZS',
+  budgetStatus?: BudgetStatus | null,
 ): string {
-  return [
+  const lines = [
     header,
     '',
     `${formatCategoryLabel(tx.category)}`,
     `📝 ${tx.title}`,
     `💵 ${formatCurrency(tx.amount, currency)}`,
-  ].join('\n');
+  ];
+
+  if (budgetStatus) {
+    lines.push('', ...formatBudgetSummaryLines(budgetStatus, budgetStatus.currency));
+  }
+
+  return lines.join('\n');
 }
 
 export async function handleExpenseMessage(ctx: Context): Promise<void> {
@@ -52,6 +69,12 @@ export async function handleExpenseMessage(ctx: Context): Promise<void> {
       return;
     }
     if (await handleSettingsTextInput(ctx, pending, text)) {
+      return;
+    }
+    if (await handleIncomeTextInput(ctx, pending, text)) {
+      return;
+    }
+    if (await handleGoalTextInput(ctx, pending, text)) {
       return;
     }
   }
@@ -86,10 +109,15 @@ export async function handleExpenseMessage(ctx: Context): Promise<void> {
       type: 'expense',
       categoryId: pending.categoryId,
     });
-    const user = await getUserByTelegramId(from.id);
-    const currency = user?.currency ?? 'UZS';
+    const budgetStatus = await getBudgetStatus(from.id);
+    await notifyPeriodRollover(
+      ctx,
+      from.id,
+      saved.rollover ?? budgetStatus.rollover,
+      budgetStatus.currency,
+    );
 
-    await ctx.reply(formatExpenseCard(saved, '✅ Saqlandi', currency), {
+    await ctx.reply(formatExpenseCard(saved, '✅ Saqlandi', budgetStatus.currency, budgetStatus), {
       reply_markup: buildExpenseActionsKeyboard(saved.id),
     });
     return;
@@ -133,9 +161,8 @@ export async function handleExpenseMessage(ctx: Context): Promise<void> {
       return;
     }
 
-    const user = await getUserByTelegramId(from.id);
-    const currency = user?.currency ?? 'UZS';
-    const cardText = formatExpenseCard(updated, '✏️ Yangilandi', currency);
+    const budgetStatus = await getBudgetStatus(from.id);
+    const cardText = formatExpenseCard(updated, '✏️ Yangilandi', budgetStatus.currency, budgetStatus);
 
     try {
       await ctx.api.editMessageText(pending.chatId, pending.messageId, cardText, {
@@ -150,11 +177,24 @@ export async function handleExpenseMessage(ctx: Context): Promise<void> {
     return;
   }
 
-  // 3. Oddiy tezkor xarajat kiritish ("kofe 18000", "taksi 15k", "25 ming lavash")
+  // 3. Tezkor qo'shimcha daromad kiritish ("+150000 stipendiya", "+150k")
+  if (await handleQuickIncomeMessage(ctx, text)) {
+    return;
+  }
+
+  // 4. Oddiy tezkor xarajat kiritish ("kofe 18000", "taksi 15k", "25 ming lavash")
   const parsed = parseExpenseText(text);
   if (!parsed) {
+    if (hasNonPositiveAmountHint(text)) {
+      await ctx.reply(
+        "Summa 0 dan katta musbat son bo'lishi kerak.\nMasalan: `kofe 18000`, `taksi 15k` yoki `+150000 stipendiya`",
+        { parse_mode: 'Markdown' },
+      );
+      return;
+    }
+
     await ctx.reply(
-      "Xarajat kiritish uchun nom va summani yozing.\nMasalan: `kofe 18000`, `taksi 15k` yoki `lavash 25 ming`\nYoki pastdagi `➕ Xarajat` tugmasidan foydalaning.",
+      "Xarajat kiritish uchun nom va summani yozing.\nMasalan: `kofe 18000`, `taksi 15k` yoki `lavash 25 ming`\nQo'shimcha daromad uchun `+150000 stipendiya` deb yozing yoki pastdagi tugmalardan foydalaning.",
       { parse_mode: 'Markdown' },
     );
     return;
@@ -168,10 +208,15 @@ export async function handleExpenseMessage(ctx: Context): Promise<void> {
     amount: parsed.amount,
     type: 'expense',
   });
-  const user = await getUserByTelegramId(from.id);
-  const currency = user?.currency ?? 'UZS';
+  const budgetStatus = await getBudgetStatus(from.id);
+  await notifyPeriodRollover(
+    ctx,
+    from.id,
+    saved.rollover ?? budgetStatus.rollover,
+    budgetStatus.currency,
+  );
 
-  await ctx.reply(formatExpenseCard(saved, '✅ Saqlandi', currency), {
+  await ctx.reply(formatExpenseCard(saved, '✅ Saqlandi', budgetStatus.currency, budgetStatus), {
     reply_markup: buildExpenseActionsKeyboard(saved.id),
   });
 }

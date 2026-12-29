@@ -1,4 +1,5 @@
 import type { Context } from 'grammy';
+import { formatBudgetSummaryLines, getBudgetStatus } from '../../services/budget.js';
 import { getCategoryById, listCategories } from '../../services/categories.js';
 import {
   deleteTransaction,
@@ -118,10 +119,14 @@ export async function handleExpenseCallbacks(ctx: Context): Promise<void> {
       return;
     }
 
+    const budgetStatus = await getBudgetStatus(userId);
     await ctx.answerCallbackQuery('Kategoriya yangilandi');
-    await ctx.editMessageText(formatExpenseCard(updated, '✅ Kategoriya yangilandi', currency), {
-      reply_markup: buildExpenseActionsKeyboard(updated.id),
-    });
+    await ctx.editMessageText(
+      formatExpenseCard(updated, '✅ Kategoriya yangilandi', budgetStatus.currency, budgetStatus),
+      {
+        reply_markup: buildExpenseActionsKeyboard(updated.id),
+      },
+    );
     return;
   }
 
@@ -139,10 +144,14 @@ export async function handleExpenseCallbacks(ctx: Context): Promise<void> {
       return;
     }
 
+    const budgetStatus = await getBudgetStatus(userId);
     await ctx.answerCallbackQuery();
-    await ctx.editMessageText(formatExpenseCard(tx, '✅ Saqlandi', currency), {
-      reply_markup: buildExpenseActionsKeyboard(tx.id),
-    });
+    await ctx.editMessageText(
+      formatExpenseCard(tx, '✅ Saqlandi', budgetStatus.currency, budgetStatus),
+      {
+        reply_markup: buildExpenseActionsKeyboard(tx.id),
+      },
+    );
     return;
   }
 
@@ -196,9 +205,15 @@ export async function handleExpenseCallbacks(ctx: Context): Promise<void> {
     }
 
     clearUserState(userId);
+    const budgetStatus = await getBudgetStatus(userId);
+    const summaryLines = formatBudgetSummaryLines(budgetStatus, budgetStatus.currency);
     await ctx.answerCallbackQuery("O'chirildi");
     await ctx.editMessageText(
-      `🗑 O'chirildi: ${deleted.title} — ${formatCurrency(deleted.amount, currency)}`,
+      [
+        `🗑 O'chirildi: ${deleted.title} — ${formatCurrency(deleted.amount, budgetStatus.currency)}`,
+        '',
+        ...summaryLines,
+      ].join('\n'),
     );
   }
 }

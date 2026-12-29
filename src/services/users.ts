@@ -77,23 +77,28 @@ export function formatReminderTime(hour: number | null, enabled: boolean): strin
   return `${String(hour).padStart(2, '0')}:00 (Toshkent)`;
 }
 
+export function getDaysInMonth(year: number, monthIndex: number): number {
+  return new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+}
+
 export function calculateBudgetPeriodBounds(
   startDay: number,
   now: Date = new Date(),
   offsetMinutes: number = TASHKENT_OFFSET_MINUTES,
 ): BudgetPeriodBounds {
-  const safeStartDay = Math.min(28, Math.max(1, Math.trunc(startDay)));
+  const safeStartDay = Math.min(31, Math.max(1, Math.trunc(startDay)));
   const offsetMs = offsetMinutes * 60 * 1000;
   const shifted = new Date(now.getTime() + offsetMs);
 
   const year = shifted.getUTCFullYear();
   const month = shifted.getUTCMonth();
   const currentDay = shifted.getUTCDate();
+  const effectiveCurrentMonthStartDay = Math.min(safeStartDay, getDaysInMonth(year, month));
 
   let startYear = year;
   let startMonth = month;
 
-  if (currentDay < safeStartDay) {
+  if (currentDay < effectiveCurrentMonthStartDay) {
     startMonth -= 1;
     if (startMonth < 0) {
       startMonth = 11;
@@ -108,8 +113,11 @@ export function calculateBudgetPeriodBounds(
     endYear += 1;
   }
 
-  const startLocalMs = Date.UTC(startYear, startMonth, safeStartDay, 0, 0, 0, 0);
-  const endLocalMs = Date.UTC(endYear, endMonth, safeStartDay, 0, 0, 0, 0);
+  const clampedStartDay = Math.min(safeStartDay, getDaysInMonth(startYear, startMonth));
+  const clampedEndDay = Math.min(safeStartDay, getDaysInMonth(endYear, endMonth));
+
+  const startLocalMs = Date.UTC(startYear, startMonth, clampedStartDay, 0, 0, 0, 0);
+  const endLocalMs = Date.UTC(endYear, endMonth, clampedEndDay, 0, 0, 0, 0);
 
   return {
     startsAt: new Date(startLocalMs - offsetMs),

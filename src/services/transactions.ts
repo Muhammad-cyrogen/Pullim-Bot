@@ -1,18 +1,19 @@
 import { and, desc, eq } from 'drizzle-orm';
 import { getDb } from '../db/index.js';
 import {
-  budgetPeriods,
   categories,
   transactions,
   type Category,
   type Transaction,
   type TransactionType,
 } from '../db/schema.js';
+import { ensureCurrentBudgetPeriod, type PeriodRolloverInfo } from './budget.js';
 import { detectCategory, getCategoryById } from './categories.js';
 import { ensureUser, type TelegramProfile } from './users.js';
 
 export interface TransactionWithCategory extends Transaction {
   category: Category | null;
+  rollover?: PeriodRolloverInfo | null;
 }
 
 export interface CreateTransactionInput {
@@ -23,6 +24,8 @@ export interface CreateTransactionInput {
   amount: number;
   type?: TransactionType;
   categoryId?: number | null;
+  budgetPeriodId?: number | null;
+  savingsGoalId?: number | null;
   note?: string | null;
 }
 
@@ -36,6 +39,10 @@ export async function createTransaction(
   input: CreateTransactionInput,
 ): Promise<TransactionWithCategory> {
   assertValidTelegramUserId(input.telegramUserId);
+
+  if (!Number.isFinite(input.amount) || input.amount <= 0) {
+    throw new Error("Summa 0 dan katta bo'lishi kerak.");
+  }
 
   const profile: TelegramProfile = {
     telegramUserId: input.telegramUserId,
@@ -53,25 +60,24 @@ export async function createTransaction(
     resolvedCategory = (await detectCategory(input.title)) ?? null;
   }
 
-  const db = getDb();
-  const [activePeriod] = await db
-    .select({ id: budgetPeriods.id })
-    .from(budgetPeriods)
-    .where(
-      and(
-        eq(budgetPeriods.telegramUserId, input.telegramUserId),
-        eq(budgetPeriods.status, 'active'),
-      ),
-    )
-    .limit(1);
+  let targetPeriodId = input.budgetPeriodId ?? null;
+  let rollover: PeriodRolloverInfo | null = null;
 
+  if (targetPeriodId === null) {
+    const ensured = await ensureCurrentBudgetPeriod(input.telegramUserId);
+    targetPeriodId = ensured.activePeriod.id;
+    rollover = ensured.rollover;
+  }
+
+  const db = getDb();
   const [created] = await db
     .insert(transactions)
     .values({
       telegramUserId: input.telegramUserId,
       type: txType,
       categoryId: resolvedCategory?.id ?? null,
-      budgetPeriodId: activePeriod?.id ?? null,
+      budgetPeriodId: targetPeriodId,
+      savingsGoalId: input.savingsGoalId ?? null,
       title: input.title,
       amount: input.amount.toFixed(2),
       note: input.note ?? null,
@@ -79,12 +85,13 @@ export async function createTransaction(
     .returning();
 
   if (!created) {
-    throw new Error('Xarajat bazaga saqlanmadi.');
+    throw new Error('Yozuv bazaga saqlanmadi.');
   }
 
   return {
     ...created,
     category: resolvedCategory,
+    rollover,
   };
 }
 

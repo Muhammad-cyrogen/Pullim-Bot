@@ -9,6 +9,26 @@ export type UserPendingState =
       expiresAt: number;
     }
   | {
+      mode: 'add_income_input';
+      expiresAt: number;
+    }
+  | {
+      mode: 'goal_create_input';
+      expiresAt: number;
+    }
+  | {
+      mode: 'goal_deposit_amount';
+      goalId: number;
+      goalTitle: string;
+      expiresAt: number;
+    }
+  | {
+      mode: 'goal_withdraw_amount';
+      goalId: number;
+      goalTitle: string;
+      expiresAt: number;
+    }
+  | {
       mode: 'edit_expense';
       transactionId: number;
       chatId: number;

@@ -13,7 +13,7 @@
   h1{font-size:34px;line-height:1.15;margin:0}
   .holat{color:var(--soft);margin:8px 0 0;font-size:18px}
   .hero{display:flex;gap:32px;align-items:center;margin:32px 0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
-  .ring{flex:none;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) 180deg,var(--line) 0)}
+  .ring{flex:none;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) 248.4deg,var(--line) 0)}
   .ring div{width:104px;height:104px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:30px;font-weight:800}
   .hero-son{font-size:20px;margin:0}
   .hero-son b{font-size:28px}
@@ -55,13 +55,13 @@
 <main>
   <p class="eyebrow">Loyiha progressi</p>
   <h1>Pullim (@pullimbot)</h1>
-  <p class="holat">Hozir: SPRINT 4 — chuqurlik</p>
+  <p class="holat">Hozir: SPRINT 5 — bildirishnoma</p>
 
   <div class="hero">
-    <div class="ring" role="img" aria-label="50 foiz bajarildi"><div>50%</div></div>
+    <div class="ring" role="img" aria-label="69 foiz bajarildi"><div>69%</div></div>
     <div>
-      <p class="hero-son"><b>16</b> / 32 task bajarildi</p>
-      <p class="kichik">3 / 6 sprint yakunlangan</p>
+      <p class="hero-son"><b>22</b> / 32 task bajarildi</p>
+      <p class="kichik">4 / 6 sprint yakunlangan</p>
     </div>
   </div>
 
@@ -103,23 +103,23 @@
         </summary>
         <ul class="tasks"><li class="ok"><span class="box">✓</span><span><code>/start</code> tezkor qadamli sozlash (onboarding) oqimini yaratish: oylik byudjet summasi, asosiy valyuta (<code>UZS</code> yoki <code>USD</code>), byudjet boshlanish kuni (1–28) va kunlik eslatma soati</span></li><li class="ok"><span class="box">✓</span><span>Sozlamalar (<code>⚙️ Sozlamalar</code>) menyusida oylik byudjet, valyuta, boshlanish kuni va eslatma vaqtini keyinroq o'zgartirish imkonini qo'shish</span></li><li class="ok"><span class="box">✓</span><span>Barcha baza so'rovlarini <code>telegram_id</code> bo'yicha qat'iy izolyatsiya qilish — bir foydalanuvchi boshqasining yozuvini ko'ra olmasligi va o'chira olmasligini ta'minlash</span></li><li class="ok"><span class="box">✓</span><span>Admin roli himoyasini (<code>.env</code>dagi <code>ADMIN_IDS</code> orqali) va <code>/admin</code> buyrug'ini yaratish: faqat jami va haftalik faol foydalanuvchilar sonini ko'rish hamda barchaga e'lon yuborish tayyorligi (shaxsiy xarajatlar umuman ko'rinmaydi)</span></li><li class="ok"><span class="box">✓</span><span><code>Yordam / Aloqa</code> tugmasini (admin Telegram akkauntiga havola) va <code>/delete</code> buyrug'ini (ikki bosqichli tasdiq bilan foydalanuvchining barcha yozuvlarini kaskad o'chirish) qo'shish</span></li></ul>
       </details>
-      <details class="sprint joriy" open>
+      <details class="sprint tugadi">
         <summary>
           <div class="sp-top">
             <span class="sp-nom">SPRINT 4 — chuqurlik</span>
-            <span class="pill joriy">Hozirgi</span>
+            <span class="pill tugadi">Tugadi</span>
           </div>
           <p class="sp-maqsad">Dinamik kunlik limit, limit ogohlantirishlari, qo'shimcha daromad, ko'p maqsadli jamg'arma va chegaraviy holatlar real hayotdagi barcha ssenariylarda xatosiz ishlashini ta'minlash.</p>
-          <div class="bar"><div class="fill" style="width:0%"></div></div>
-          <p class="sp-son">0 / 6 task · 0%</p>
+          <div class="bar"><div class="fill" style="width:100%"></div></div>
+          <p class="sp-son">6 / 6 task · 100%</p>
         </summary>
-        <ul class="tasks"><li class=""><span class="box"></span><span>Dinamik kunlik limit servisini yozish (<code>qolgan oylik byudjet / davr oxirigacha qolgan kunlar</code>) va har bir xarajat javobida yangilangan kunlik qoldiqni ko'rsatish</span></li><li class=""><span class="box"></span><span>Kunlik limitning 80% va 100% chegarasidan oshganda darhol ogohlantirish xabarini chiqarish (xarajat yozish to'xtatilmaydi, minus balans to'g'ri ko'rsatiladi)</span></li><li class=""><span class="box"></span><span>Qo'shimcha daromad (<code>+150000 stipendiya</code> yoki <code>💰 Daromad</code> tugmasi) kiritish va joriy oylik byudjet hamda kunlik limitni darhol qayta hisoblash</span></li><li class=""><span class="box"></span><span>Ko'p maqsadli jamg'arma (<code>🎯 Maqsadlar</code>) oqimini to'liq qurish: maqsad yaratish, oylik qoldiqdan pul ajratish, progress ko'rsatish, 100% da <code>Yakunlandi</code>ga o'tkazish, pulni qaytarib olish va maqsadni bekor qilish (balansga qaytarish yoki qaytarilmasdan yopish tanlovi bilan)</span></li><li class=""><span class="box"></span><span>Yangi oylik byudjet davriga o'tish mantig'ini yozish: eski davrni yopish, yangi davr ochish va ortib qolgan musbat summani tanlangan maqsadga o'tkazish tugmasini tayyorlash</span></li><li class=""><span class="box"></span><span>Chegaraviy holatlar va birlik testlarini (unit tests) yozish: noto'g'ri matn formati, 0 yoki manfiy summa, 29–31 sanalardagi oy almashishi, bo'sh hisobot va maqsadga qoldiqdan ko'p pul ajratish</span></li></ul>
+        <ul class="tasks"><li class="ok"><span class="box">✓</span><span>Dinamik kunlik limit servisini yozish (<code>qolgan oylik byudjet / davr oxirigacha qolgan kunlar</code>) va har bir xarajat javobida yangilangan kunlik qoldiqni ko'rsatish</span></li><li class="ok"><span class="box">✓</span><span>Kunlik limitning 80% va 100% chegarasidan oshganda darhol ogohlantirish xabarini chiqarish (xarajat yozish to'xtatilmaydi, minus balans to'g'ri ko'rsatiladi)</span></li><li class="ok"><span class="box">✓</span><span>Qo'shimcha daromad (<code>+150000 stipendiya</code> yoki <code>💰 Daromad</code> tugmasi) kiritish va joriy oylik byudjet hamda kunlik limitni darhol qayta hisoblash</span></li><li class="ok"><span class="box">✓</span><span>Ko'p maqsadli jamg'arma (<code>🎯 Maqsadlar</code>) oqimini to'liq qurish: maqsad yaratish, oylik qoldiqdan pul ajratish, progress ko'rsatish, 100% da <code>Yakunlandi</code>ga o'tkazish, pulni qaytarib olish va maqsadni bekor qilish (balansga qaytarish yoki qaytarilmasdan yopish tanlovi bilan)</span></li><li class="ok"><span class="box">✓</span><span>Yangi oylik byudjet davriga o'tish mantig'ini yozish: eski davrni yopish, yangi davr ochish va ortib qolgan musbat summani tanlangan maqsadga o'tkazish tugmasini tayyorlash</span></li><li class="ok"><span class="box">✓</span><span>Chegaraviy holatlar va birlik testlarini (unit tests) yozish: noto'g'ri matn formati, 0 yoki manfiy summa, 29–31 sanalardagi oy almashishi, bo'sh hisobot va maqsadga qoldiqdan ko'p pul ajratish</span></li></ul>
       </details>
-      <details class="sprint kutmoqda">
+      <details class="sprint joriy" open>
         <summary>
           <div class="sp-top">
             <span class="sp-nom">SPRINT 5 — bildirishnoma</span>
-            <span class="pill kutmoqda">Kutmoqda</span>
+            <span class="pill joriy">Hozirgi</span>
           </div>
           <p class="sp-maqsad">Bot foydalanuvchilar bilan o'zi bog'lansin — tanlangan soatda kunlik eslatma yuborsin, yangi oy kunida qoldiqni jamg'armaga taklif qilsin va admin e'lonlarini xavfsiz tarqatsin.</p>
           <div class="bar"><div class="fill" style="width:0%"></div></div>
@@ -140,7 +140,7 @@
         <ul class="tasks"><li class=""><span class="box"></span><span><code>Vercel</code> serverless webhook endpointini (Telegram secret token tekshiruvi bilan) sozlash va production muhitga deploy qilish</span></li><li class=""><span class="box"></span><span><code>GitHub Actions</code> CI ish oqimini sozlash: har pushda TypeScript tur tekshiruvi va unit testlar ishlashi</span></li><li class=""><span class="box"></span><span><code>GitHub Actions</code> jadvali orqali <code>Supabase</code> PostgreSQL bazasining muntazam zaxira nusxasini (backup) olish va tekshirish</span></li><li class=""><span class="box"></span><span>Healthcheck endpoint, xatolar logi va kutilmagan xato bo'lganda adminga Telegram orqali tezkor ogohlantirish yuborish monitoringini ulash</span></li><li class=""><span class="box"></span><span><code>@BotFather</code>da bot tavsifi, buyruqlar ro'yxati (<code>/start</code>, <code>/report</code>, <code>/goals</code>, <code>/settings</code>, <code>/help</code>, <code>/delete</code>) va profil rasmini sozlash</span></li><li class=""><span class="box"></span><span>Birinchi 10–20 kursdosh va do'stlarga botni ulashish, ilk 3–7 kunlik real foydalanishda chiqqan xatolarni tuzatish va dastlabki faollikni tekshirish</span></li></ul>
       </details></div>
   
-  <section class="panel"><h2>Oxirgi hisobotlar</h2><ul class="log"><li><span class="log-s">S3</span>2026-12-29: S3 auth yakunlandi — /start 4 qadamli onboarding, Sozlamalar, telegram_id izolyatsiya, ADMIN_IDS /admin va broadcast, Yordam/Aloqa hamda /delete kaskad o'chirish ulandi (src/services/users.ts, src/services/admin.ts, src/bot/handlers/onboarding.ts, src/bot/handlers/settings.ts, src/bot/handlers/admin.ts, src/bot/handlers/delete.ts)</li><li><span class="log-s">S2</span>2026-12-29: S2 xotira yakunlandi — to'liq Drizzle modeli (RLS), 7 kategoriya lug'ati va qisqartma parser, pastki menyu, inline amallar, Bugun/Hafta/Oy matn va SVG/PNG grafik hisobot ulandi (drizzle/0001_s2_full_model.sql, src/db/seed.ts, src/services/categories.ts, src/services/reports.ts, src/services/chart.ts)</li><li><span class="log-s">S1</span>2026-12-28: S1 kesim to'liq yakunlandi — grammY + Drizzle skeleti, Supabase transactions jadvali, 4 ta seed, matn parseri (6/6 test), motor amal va /list jonli tekshiruvdan o'tdi (src/db/schema.ts, src/services/expense-parser.ts, src/bot/handlers/expense.ts, src/bot/handlers/list.ts)</li></ul></section>
+  <section class="panel"><h2>Oxirgi hisobotlar</h2><ul class="log"><li><span class="log-s">S4</span>2026-12-29: S4 chuqurlik yakunlandi — dinamik kunlik limit, 80%/100% ogohlantirish, qo'shimcha daromad, ko'p maqsadli jamg'arma, yangi oy rollover va 45/45 birlik testlar ulandi (src/services/budget.ts, src/services/goals.ts, src/bot/handlers/income.ts, src/bot/handlers/goals.ts, src/services/budget.test.ts, src/services/goals.test.ts)</li><li><span class="log-s">S3</span>2026-12-29: S3 auth yakunlandi — /start 4 qadamli onboarding, Sozlamalar, telegram_id izolyatsiya, ADMIN_IDS /admin va broadcast, Yordam/Aloqa hamda /delete kaskad o'chirish ulandi (src/services/users.ts, src/services/admin.ts, src/bot/handlers/onboarding.ts, src/bot/handlers/settings.ts, src/bot/handlers/admin.ts, src/bot/handlers/delete.ts)</li><li><span class="log-s">S2</span>2026-12-29: S2 xotira yakunlandi — to'liq Drizzle modeli (RLS), 7 kategoriya lug'ati va qisqartma parser, pastki menyu, inline amallar, Bugun/Hafta/Oy matn va SVG/PNG grafik hisobot ulandi (drizzle/0001_s2_full_model.sql, src/db/seed.ts, src/services/categories.ts, src/services/reports.ts, src/services/chart.ts)</li><li><span class="log-s">S1</span>2026-12-28: S1 kesim to'liq yakunlandi — grammY + Drizzle skeleti, Supabase transactions jadvali, 4 ta seed, matn parseri (6/6 test), motor amal va /list jonli tekshiruvdan o'tdi (src/db/schema.ts, src/services/expense-parser.ts, src/bot/handlers/expense.ts, src/bot/handlers/list.ts)</li></ul></section>
 
   <footer>Bu sahifa sprints/ fayllaridan avtomatik yasaladi — qo'lda tahrirlamang. projectbuilder plugin</footer>
 </main>

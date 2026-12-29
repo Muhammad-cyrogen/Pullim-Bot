@@ -24,13 +24,24 @@ export async function handleListCommand(ctx: Context): Promise<void> {
   }
 
   const lines = rows.map((row, index) => {
+    if (row.type === 'income') {
+      return `${index + 1}. 💰 Daromad · ${row.title} — +${formatCurrency(row.amount, currency)}`;
+    }
+    if (row.type === 'savings_deposit') {
+      return `${index + 1}. 🎯 Jamg'arma · ${row.title} — ${formatCurrency(row.amount, currency)}`;
+    }
+    if (row.type === 'savings_withdraw') {
+      return `${index + 1}. ↩️ Qaytarish · ${row.title} — +${formatCurrency(row.amount, currency)}`;
+    }
     const cat = formatCategoryLabel(row.category);
     return `${index + 1}. ${cat} · ${row.title} — ${formatCurrency(row.amount, currency)}`;
   });
 
-  const total = rows.reduce((sum, row) => sum + Number(row.amount), 0);
+  const totalExpense = rows
+    .filter((row) => row.type === 'expense')
+    .reduce((sum, row) => sum + Number(row.amount), 0);
 
   await ctx.reply(
-    `Oxirgi xarajatlar (${rows.length} ta):\n\n${lines.join('\n')}\n\nJami: ${formatCurrency(total, currency)}`,
+    `Oxirgi yozuvlar (${rows.length} ta):\n\n${lines.join('\n')}\n\nJami xarajat: ${formatCurrency(totalExpense, currency)}`,
   );
 }

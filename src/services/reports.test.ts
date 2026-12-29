@@ -67,9 +67,14 @@ describe('buildExpenseReportSummary & formatExpenseReportText', () => {
     assert.match(text, /Ovqat — 50 000 so'm \(50%\)/);
   });
 
-  it('returns empty message when no expenses exist', () => {
-    const summary = buildExpenseReportSummary('today', []);
-    const text = formatExpenseReportText(summary);
-    assert.match(text, /Bu davrda hali xarajat yozilmagan/);
+  it('returns empty message when no expenses exist for any period', () => {
+    for (const period of ['today', 'week', 'month'] as const) {
+      const summary = buildExpenseReportSummary(period, [], 'USD');
+      assert.equal(summary.totalAmount, 0);
+      assert.equal(summary.transactionCount, 0);
+      assert.deepEqual(summary.items, []);
+      const text = formatExpenseReportText(summary);
+      assert.match(text, /Bu davrda hali xarajat yozilmagan/);
+    }
   });
 });

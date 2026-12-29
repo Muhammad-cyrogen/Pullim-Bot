@@ -1,5 +1,5 @@
 import { InlineKeyboard, Keyboard } from 'grammy';
-import type { Category, CurrencyCode } from '../db/schema.js';
+import type { Category, CurrencyCode, SavingsGoal } from '../db/schema.js';
 import { formatCurrency } from '../utils/format.js';
 
 export const MENU_BUTTONS = {
@@ -37,6 +37,10 @@ export function buildExpenseActionsKeyboard(transactionId: number): InlineKeyboa
     .text('🏷 Kategoriya', `tx:cat_menu:${transactionId}`)
     .text('✏️ Tahrirlash', `tx:edit:${transactionId}`)
     .text("🗑 O'chirish", `tx:del:${transactionId}`);
+}
+
+export function buildIncomeActionsKeyboard(transactionId: number): InlineKeyboard {
+  return new InlineKeyboard().text("🗑 O'chirish", `tx:del:${transactionId}`);
 }
 
 export function buildCategoryPickerKeyboard(
@@ -219,4 +223,75 @@ export function buildAdminBroadcastConfirmKeyboard(): InlineKeyboard {
   return new InlineKeyboard()
     .text('✅ Barchaga yuborish', 'adm:broadcast_send')
     .text('❌ Bekor qilish', 'adm:cancel');
+}
+
+export function buildGoalsListKeyboard(goals: SavingsGoal[]): InlineKeyboard {
+  const kb = new InlineKeyboard();
+  const activeGoals = goals.filter((g) => g.status === 'active');
+
+  for (const goal of activeGoals) {
+    const saved = Number(goal.savedAmount);
+    const target = Number(goal.targetAmount);
+    const pct = target > 0 ? Math.min(100, Math.round((saved / target) * 100)) : 0;
+    kb.text(`🎯 ${goal.title} (${pct}%)`, `goal:view:${goal.id}`).row();
+  }
+
+  kb.text('➕ Yangi maqsad yaratish', 'goal:new');
+  return kb;
+}
+
+export function buildGoalDetailKeyboard(goal: SavingsGoal): InlineKeyboard {
+  const kb = new InlineKeyboard();
+  const saved = Number(goal.savedAmount);
+
+  if (goal.status === 'active') {
+    kb.text('➕ Pul ajratish', `goal:dep:${goal.id}`);
+    if (saved > 0) {
+      kb.text('↩️ Qaytarib olish', `goal:wd:${goal.id}`);
+    }
+    kb.row();
+    kb.text('❌ Maqsadni bekor qilish', `goal:cancel_ask:${goal.id}`).row();
+  }
+
+  kb.text('⬅️ Maqsadlar', 'goal:list');
+  return kb;
+}
+
+export function buildGoalCancelConfirmKeyboard(
+  goal: SavingsGoal,
+  currency: CurrencyCode,
+): InlineKeyboard {
+  const saved = Number(goal.savedAmount);
+  const kb = new InlineKeyboard();
+
+  if (saved > 0) {
+    kb.text(
+      `💰 Balansga qaytarib yopish (+${formatCurrency(saved, currency)})`,
+      `goal:cancel_refund:${goal.id}`,
+    ).row();
+    kb.text("🗑 Qaytarmasdan yopish", `goal:cancel_norefund:${goal.id}`).row();
+  } else {
+    kb.text('✅ Ha, bekor qilish', `goal:cancel_norefund:${goal.id}`).row();
+  }
+
+  kb.text('⬅️ Orqaga', `goal:view:${goal.id}`);
+  return kb;
+}
+
+export function buildPeriodRolloverKeyboard(
+  closedPeriodId: number,
+  activeGoals: SavingsGoal[],
+): InlineKeyboard {
+  const kb = new InlineKeyboard();
+
+  if (activeGoals.length > 0) {
+    for (const goal of activeGoals.slice(0, 6)) {
+      kb.text(`🎯 ${goal.title} ga o'tkazish`, `per:to_goal:${closedPeriodId}:${goal.id}`).row();
+    }
+  } else {
+    kb.text('➕ Yangi maqsad yaratish', 'goal:new').row();
+  }
+
+  kb.text("⏭ O'tkazib yuborish", `per:skip:${closedPeriodId}`);
+  return kb;
 }

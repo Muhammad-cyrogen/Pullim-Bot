@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { formatAmount } from '../utils/format.js';
-import { parseAmountOnly, parseExpenseText } from './expense-parser.js';
+import { formatAmount, formatCurrency } from '../utils/format.js';
+import {
+  DEFAULT_INCOME_TITLE,
+  hasNonPositiveAmountHint,
+  parseAmountOnly,
+  parseExpenseText,
+  parseIncomeInput,
+  parseIncomeText,
+} from './expense-parser.js';
 
 describe('parseExpenseText', () => {
   it('parses title then amount', () => {
@@ -84,10 +91,66 @@ describe('parseAmountOnly', () => {
   });
 });
 
-describe('formatAmount', () => {
-  it('formats integers with spaces and keeps decimals when present', () => {
+describe('parseIncomeText & parseIncomeInput', () => {
+  it('parses +amount title, +title amount, and standalone +amount', () => {
+    assert.deepEqual(parseIncomeText('+150000 stipendiya'), {
+      title: 'stipendiya',
+      amount: 150000,
+    });
+    assert.deepEqual(parseIncomeText('+150k freelance'), {
+      title: 'freelance',
+      amount: 150000,
+    });
+    assert.deepEqual(parseIncomeText('+stipendiya 250 ming'), {
+      title: 'stipendiya',
+      amount: 250000,
+    });
+    assert.deepEqual(parseIncomeText('+150 000'), {
+      title: DEFAULT_INCOME_TITLE,
+      amount: 150000,
+    });
+  });
+
+  it('rejects invalid, zero, negative, or non-plus income messages', () => {
+    assert.equal(parseIncomeText('150000 stipendiya'), null);
+    assert.equal(parseIncomeText('+0 stipendiya'), null);
+    assert.equal(parseIncomeText('+-5000 stipendiya'), null);
+    assert.equal(parseIncomeText('+salom'), null);
+    assert.equal(parseIncomeText('+'), null);
+  });
+
+  it('accepts interactive income inputs with or without leading plus', () => {
+    assert.deepEqual(parseIncomeInput('150000 stipendiya'), {
+      title: 'stipendiya',
+      amount: 150000,
+    });
+    assert.deepEqual(parseIncomeInput('200k'), {
+      title: DEFAULT_INCOME_TITLE,
+      amount: 200000,
+    });
+    assert.equal(parseIncomeInput('salom'), null);
+    assert.equal(parseIncomeInput('-5000'), null);
+  });
+});
+
+describe('hasNonPositiveAmountHint', () => {
+  it('detects negative and zero amount attempts while ignoring normal text', () => {
+    assert.equal(hasNonPositiveAmountHint('kofe -5000'), true);
+    assert.equal(hasNonPositiveAmountHint('kofe 0'), true);
+    assert.equal(hasNonPositiveAmountHint('-15000'), true);
+    assert.equal(hasNonPositiveAmountHint('salom'), false);
+    assert.equal(hasNonPositiveAmountHint('kofe 18000'), false);
+  });
+});
+
+describe('formatAmount & formatCurrency', () => {
+  it('formats integers with spaces, keeps decimals, and handles negative values cleanly', () => {
     assert.equal(formatAmount(18000), '18 000');
     assert.equal(formatAmount('35000.00'), '35 000');
     assert.equal(formatAmount('12.50'), '12.50');
+    assert.equal(formatAmount(-5000), '-5 000');
+    assert.equal(formatAmount(-0), '0');
+    assert.equal(formatCurrency(-5000, 'UZS'), "-5 000 so'm");
+    assert.equal(formatCurrency(-12.5, 'USD'), '-$12.50');
   });
 });

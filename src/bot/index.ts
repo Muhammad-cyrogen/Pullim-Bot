@@ -4,6 +4,10 @@ import { handleAdminCallback, handleAdminCommand } from './handlers/admin.js';
 import { handleDeleteCallback, handleDeleteCommand } from './handlers/delete.js';
 import { handleExpenseMessage } from './handlers/expense.js';
 import { handleExpenseCallbacks } from './handlers/expense-actions.js';
+import {
+  handleGoalCallback,
+  handlePeriodRolloverCallback,
+} from './handlers/goals.js';
 import { handleListCommand } from './handlers/list.js';
 import {
   handleAddExpenseMenu,
@@ -50,6 +54,8 @@ export function createBot(): Bot {
   bot.callbackQuery(/^adm:/, handleAdminCallback);
   bot.callbackQuery(/^del:/, handleDeleteCallback);
   bot.callbackQuery(/^rep:/, handleReportCallback);
+  bot.callbackQuery(/^goal:/, handleGoalCallback);
+  bot.callbackQuery(/^per:/, handlePeriodRolloverCallback);
   bot.callbackQuery(/^(tx:|add:cat:|flow:cancel)/, handleExpenseCallbacks);
 
   // Erkin matn orqali xarajat kiritish va faol kiritish/sozlash/broadcast oqimlari
