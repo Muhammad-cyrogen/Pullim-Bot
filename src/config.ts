@@ -58,4 +58,8 @@ export const config = {
   get supportUsername(): string | null {
     return normalizeSupportUsername(process.env.SUPPORT_USERNAME);
   },
+  get cronSecret(): string | null {
+    const value = process.env.CRON_SECRET?.trim();
+    return value ? value : null;
+  },
 };

@@ -1,6 +1,7 @@
 import type { Context } from 'grammy';
 import type { CurrencyCode, SavingsGoal } from '../../db/schema.js';
 import {
+  claimPeriodRolloverNotification,
   formatBudgetSummaryLines,
   getBudgetStatus,
   type PeriodRolloverInfo,
@@ -119,6 +120,25 @@ export function formatGoalDetailText(
   return lines.join('\n');
 }
 
+export function formatRolloverNotificationText(
+  surplus: number,
+  currency: CurrencyCode,
+  activeGoalsCount: number,
+): string {
+  if (surplus <= 0) {
+    return '🗓 Yangi oylik byudjet davri boshlandi! Eski davr yopildi.';
+  }
+
+  return [
+    '🎉 Yangi oylik byudjet davri boshlandi!',
+    '',
+    `O'tgan davrdan ${formatCurrency(surplus, currency)} ortib qoldi.`,
+    activeGoalsCount > 0
+      ? "Ushbu qoldiqni jamg'arma maqsadingizga o'tkazasizmi?"
+      : "Uni jamg'armaga qo'yish uchun yangi maqsad yaratishingiz mumkin:",
+  ].join('\n');
+}
+
 export async function notifyPeriodRollover(
   ctx: Context,
   userId: number,
@@ -129,20 +149,18 @@ export async function notifyPeriodRollover(
     return;
   }
 
+  const claimed = await claimPeriodRolloverNotification(rollover.closedPeriodId, userId);
+  if (!claimed) {
+    return;
+  }
+
   if (rollover.surplus <= 0) {
-    await ctx.reply('🗓 Yangi oylik byudjet davri boshlandi! Eski davr yopildi.');
+    await ctx.reply(formatRolloverNotificationText(0, currency, 0));
     return;
   }
 
   const activeGoals = await listActiveSavingsGoals(userId);
-  const text = [
-    '🎉 Yangi oylik byudjet davri boshlandi!',
-    '',
-    `O'tgan davrdan ${formatCurrency(rollover.surplus, currency)} ortib qoldi.`,
-    activeGoals.length > 0
-      ? "Ushbu qoldiqni jamg'arma maqsadingizga o'tkazasizmi?"
-      : "Uni jamg'armaga qo'yish uchun yangi maqsad yaratishingiz mumkin:",
-  ].join('\n');
+  const text = formatRolloverNotificationText(rollover.surplus, currency, activeGoals.length);
 
   await ctx.reply(text, {
     reply_markup: buildPeriodRolloverKeyboard(rollover.closedPeriodId, activeGoals),

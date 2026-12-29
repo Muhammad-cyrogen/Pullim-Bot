@@ -8,7 +8,7 @@
 | ✅ S2 — xotira | Eslab qoladimi? | To'liq baza modeli, matn parseri + kategoriya lug'ati, tugmalar menyusi, oxirgi yozuvni tahrirlash/o'chirish hamda Bugun/Hafta/Oy matn + PNG grafik hisobotlari ishlaydi |
 | ✅ S3 — auth | Kim kirdi? | `/start` tezkor sozlash (byudjet, valyuta, boshlanish kuni, eslatma vaqti), shaxsiy ma'lumot izolyatsiyasi, `/admin` umumiy statistika/broadcast, `Yordam / Aloqa` va `/delete` to'liq o'chirish ishlaydi |
 | ✅ S4 — chuqurlik | Haqiqiy hayotda chidaydimi? | Dinamik kunlik limit, 80%/100% ogohlantirish, qo'shimcha daromad (`+summa`), ko'p maqsadli jamg'arma holat zanjiri, yangi oyga o'tish mantig'i va chegaraviy holatlar barqaror ishlaydi |
-| S5 — bildirishnoma | O'zi xabar beradimi? | `Supabase pg_cron` orqali har foydalanuvchi tanlagan soatda kunlik eslatma, yangi oyda ortib qolgan pulni jamg'armaga taklif qilish va xavfsiz admin broadcast ishlaydi |
+| ✅ S5 — bildirishnoma | O'zi xabar beradimi? | `Supabase pg_cron` orqali har foydalanuvchi tanlagan soatda kunlik eslatma, yangi oyda ortib qolgan pulni jamg'armaga taklif qilish va xavfsiz admin broadcast ishlaydi |
 | S6 — ishga-tushirish | Odamlar foydalana oladimi? | `Vercel` webhook deploy, `GitHub Actions` CI va muntazam baza backup'i, xatolar monitoringi va birinchi 10–20 kursdosh/do'stlarga ochish bajariladi |
 
 ## 2. Tarmoqlar

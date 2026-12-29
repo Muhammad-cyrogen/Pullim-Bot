@@ -1,6 +1,7 @@
 import { and, eq, gte, isNull, lt, lte, or } from 'drizzle-orm';
 import { getDb } from '../db/index.js';
 import {
+  SEED_USER_ID,
   budgetPeriods,
   transactions,
   users,
@@ -524,4 +525,82 @@ export async function rolloverDueBudgetPeriods(
   }
 
   return results;
+}
+
+export async function claimPeriodRolloverNotification(
+  periodId: number,
+  telegramUserId: number,
+  now: Date = new Date(),
+): Promise<boolean> {
+  const db = getDb();
+  const [updated] = await db
+    .update(budgetPeriods)
+    .set({ rolloverNotifiedAt: now })
+    .where(
+      and(
+        eq(budgetPeriods.id, periodId),
+        eq(budgetPeriods.telegramUserId, telegramUserId),
+        eq(budgetPeriods.status, 'closed'),
+        isNull(budgetPeriods.rolloverNotifiedAt),
+      ),
+    )
+    .returning({ id: budgetPeriods.id });
+
+  return Boolean(updated);
+}
+
+export async function releasePeriodRolloverNotification(
+  periodId: number,
+  telegramUserId: number,
+): Promise<void> {
+  const db = getDb();
+  await db
+    .update(budgetPeriods)
+    .set({ rolloverNotifiedAt: null })
+    .where(
+      and(
+        eq(budgetPeriods.id, periodId),
+        eq(budgetPeriods.telegramUserId, telegramUserId),
+        eq(budgetPeriods.status, 'closed'),
+      ),
+    );
+}
+
+export async function listUnnotifiedClosedRollovers(): Promise<DueRolloverOutcome[]> {
+  const db = getDb();
+  const rows = await db
+    .select({
+      period: budgetPeriods,
+      currency: users.currency,
+    })
+    .from(budgetPeriods)
+    .innerJoin(users, eq(users.telegramUserId, budgetPeriods.telegramUserId))
+    .where(
+      and(
+        eq(budgetPeriods.status, 'closed'),
+        isNull(budgetPeriods.rolloverNotifiedAt),
+        eq(users.onboardingCompleted, true),
+      ),
+    );
+
+  const outcomes: DueRolloverOutcome[] = [];
+  for (const row of rows) {
+    if (row.period.telegramUserId === SEED_USER_ID) {
+      continue;
+    }
+
+    const balance = await computePeriodBalanceInternal(row.period);
+    outcomes.push({
+      telegramUserId: row.period.telegramUserId,
+      currency: row.currency,
+      rollover: {
+        closedPeriodId: row.period.id,
+        surplus: Math.max(0, roundMoney(balance)),
+        startsAt: row.period.startsAt,
+        endsAt: row.period.endsAt,
+      },
+    });
+  }
+
+  return outcomes;
 }

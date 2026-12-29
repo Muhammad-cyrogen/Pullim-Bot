@@ -4,6 +4,11 @@ import {
   getAdminStats,
   listBroadcastRecipientIds,
 } from '../../services/admin.js';
+import {
+  DEFAULT_BROADCAST_DELAY_MS,
+  formatBroadcastReportText,
+  sendBroadcast,
+} from '../../services/broadcast.js';
 import { isAdminUser } from '../../services/users.js';
 import {
   buildAdminBroadcastCancelKeyboard,
@@ -18,11 +23,6 @@ import {
 } from '../state.js';
 
 const UNAUTHORIZED_TEXT = '⛔ Bu buyruq faqat administratorlar uchun.';
-const BROADCAST_DELAY_MS = 35;
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
 
 export async function handleAdminCommand(ctx: Context): Promise<void> {
   const userId = ctx.from?.id;
@@ -106,31 +106,23 @@ export async function handleAdminCallback(ctx: Context): Promise<void> {
 
     const recipients = await listBroadcastRecipientIds();
     await ctx.answerCallbackQuery('Yuborilmoqda...');
-    await ctx.editMessageText(`⏳ E'lon ${recipients.length} ta foydalanuvchiga yuborilmoqda...`);
 
-    let sent = 0;
-    let failed = 0;
-
-    for (const recipientId of recipients) {
-      try {
-        await ctx.api.sendMessage(recipientId, `📢 Pullim e'loni:\n\n${messageText}`);
-        sent += 1;
-      } catch {
-        failed += 1;
-      }
-      if (recipients.length > 1) {
-        await sleep(BROADCAST_DELAY_MS);
-      }
+    if (recipients.length === 0) {
+      await ctx.editMessageText("ℹ️ Hozircha e'lon yuborish uchun foydalanuvchilar yo'q.");
+      return;
     }
 
-    await ctx.editMessageText(
-      [
-        "✅ E'lon yuborish yakunlandi!",
-        '',
-        `📨 Muvaffaqiyatli: ${sent} ta`,
-        `⚠️ Yetib bormadi: ${failed} ta`,
-      ].join('\n'),
-    );
+    await ctx.editMessageText(`⏳ E'lon ${recipients.length} ta foydalanuvchiga yuborilmoqda...`);
+
+    const report = await sendBroadcast({
+      recipients,
+      messageText,
+      sendMessage: (recipientId, formattedText) =>
+        ctx.api.sendMessage(recipientId, formattedText),
+      delayMs: DEFAULT_BROADCAST_DELAY_MS,
+    });
+
+    await ctx.editMessageText(formatBroadcastReportText(report));
   }
 }
 

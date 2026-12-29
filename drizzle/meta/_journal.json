@@ -15,6 +15,13 @@
       "when": 1798541702575,
       "tag": "0001_s2_full_model",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798543571252,
+      "tag": "0002_s5_notifications",
+      "breakpoints": true
     }
   ]
 }
