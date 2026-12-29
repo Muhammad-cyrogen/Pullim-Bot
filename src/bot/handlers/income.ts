@@ -76,7 +76,7 @@ export async function handleIncomeMenu(ctx: Context): Promise<void> {
     return;
   }
 
-  setUserState(userId, { mode: 'add_income_input' });
+  await setUserState(userId, { mode: 'add_income_input' });
   await ctx.reply(
     "💰 Qo'shimcha daromad summasi va nomini yozing.\nMasalan: `150000 stipendiya`, `200k freelance` yoki faqat `150000`\n\nTezkor usul: istalgan vaqt chatga `+150000 stipendiya` deb yozishingiz ham mumkin.",
     {
@@ -108,7 +108,7 @@ export async function handleIncomeTextInput(
     return true;
   }
 
-  clearUserState(from.id);
+  await clearUserState(from.id);
   await saveAndReplyIncome(ctx, parsed);
   return true;
 }

@@ -1,5 +1,6 @@
 import { Bot } from 'grammy';
 import { config } from '../config.js';
+import { reportUnexpectedError } from '../services/monitoring.js';
 import { handleAdminCallback, handleAdminCommand } from './handlers/admin.js';
 import { handleDeleteCallback, handleDeleteCommand } from './handlers/delete.js';
 import { handleExpenseMessage } from './handlers/expense.js';
@@ -22,7 +23,7 @@ import {
   handleStartCommand,
 } from './handlers/onboarding.js';
 import { handleReportCallback } from './handlers/report.js';
-import { handleSettingsCallback } from './handlers/settings.js';
+import { handleHelpCommand, handleSettingsCallback } from './handlers/settings.js';
 import { MENU_BUTTONS } from './keyboards.js';
 import { clearUserState } from './state.js';
 
@@ -31,9 +32,13 @@ export function createBot(): Bot {
 
   // Asosiy buyruqlar
   bot.command('start', handleStartCommand);
+  bot.command('report', handleReportMenu);
+  bot.command('goals', handleGoalsMenu);
+  bot.command('settings', handleSettingsMenu);
+  bot.command('help', handleHelpCommand);
   bot.command('list', async (ctx) => {
     if (ctx.from) {
-      clearUserState(ctx.from.id);
+      await clearUserState(ctx.from.id);
     }
     await handleListCommand(ctx);
   });
@@ -62,7 +67,15 @@ export function createBot(): Bot {
   bot.on('message:text', handleExpenseMessage);
 
   bot.catch(async (err) => {
-    console.error('Bot xatosi:', err.error);
+    const updateType = Object.keys(err.ctx.update).find((key) => key !== 'update_id');
+    await reportUnexpectedError({
+      source: 'bot',
+      error: err.error,
+      meta: {
+        updateId: err.ctx.update.update_id,
+        updateType,
+      },
+    });
     try {
       await err.ctx.reply("Xatolik yuz berdi. Birozdan so'ng qayta urinib ko'ring.");
     } catch {

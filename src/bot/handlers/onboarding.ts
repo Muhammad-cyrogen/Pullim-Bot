@@ -84,7 +84,7 @@ async function finalizeOnboarding(
   editExistingMessage: boolean,
 ): Promise<void> {
   const updated = await completeOnboarding(userId, data);
-  clearUserState(userId);
+  await clearUserState(userId);
 
   const summary = [
     '🎉 Sozlash yakunlandi!',
@@ -127,7 +127,7 @@ export async function handleStartCommand(ctx: Context): Promise<void> {
     return;
   }
 
-  clearUserState(from.id);
+  await clearUserState(from.id);
   const user = await ensureUser({
     telegramUserId: from.id,
     username: from.username,
@@ -164,7 +164,7 @@ export async function handleOnboardingCallback(ctx: Context): Promise<void> {
   });
 
   if (data === 'ob:restart') {
-    clearUserState(from.id);
+    await clearUserState(from.id);
     await ctx.answerCallbackQuery();
     await ctx.editMessageText(buildStep1Text(), {
       reply_markup: buildCurrencyKeyboard('ob'),
@@ -174,7 +174,7 @@ export async function handleOnboardingCallback(ctx: Context): Promise<void> {
 
   if (data === 'ob:cur:UZS' || data === 'ob:cur:USD') {
     const currency: CurrencyCode = data.endsWith('USD') ? 'USD' : 'UZS';
-    setUserState(from.id, {
+    await setUserState(from.id, {
       mode: 'onboarding_budget',
       currency,
     });
@@ -194,14 +194,14 @@ export async function handleOnboardingCallback(ctx: Context): Promise<void> {
       return;
     }
 
-    const current = getUserState(from.id);
+    const current = await getUserState(from.id);
     const currency: CurrencyCode =
       current?.mode === 'onboarding_budget'
         ? current.currency
         : amount <= 10_000
           ? 'USD'
           : 'UZS';
-    setUserState(from.id, {
+    await setUserState(from.id, {
       mode: 'onboarding_start_day',
       currency,
       monthlyBudget: amount,
@@ -221,13 +221,13 @@ export async function handleOnboardingCallback(ctx: Context): Promise<void> {
       return;
     }
 
-    const pending = getSafeStartDayState(from.id);
+    const pending = await getSafeStartDayState(from.id);
     if (!pending) {
       await ctx.answerCallbackQuery('Sessiya tugagan, /start bosing');
       return;
     }
 
-    setUserState(from.id, {
+    await setUserState(from.id, {
       mode: 'onboarding_reminder',
       currency: pending.currency,
       monthlyBudget: pending.monthlyBudget,
@@ -244,7 +244,7 @@ export async function handleOnboardingCallback(ctx: Context): Promise<void> {
 
   if (data.startsWith('ob:rem:')) {
     const rawHour = data.split(':')[2] ?? '';
-    const pending = getSafeReminderState(from.id);
+    const pending = await getSafeReminderState(from.id);
     if (!pending) {
       await ctx.answerCallbackQuery('Sessiya tugagan, /start bosing');
       return;
@@ -289,10 +289,10 @@ export async function handleOnboardingCallback(ctx: Context): Promise<void> {
   }
 }
 
-function getSafeStartDayState(
+async function getSafeStartDayState(
   userId: number,
-): { currency: CurrencyCode; monthlyBudget: number } | null {
-  const current = getUserState(userId);
+): Promise<{ currency: CurrencyCode; monthlyBudget: number } | null> {
+  const current = await getUserState(userId);
   if (current?.mode === 'onboarding_start_day') {
     return {
       currency: current.currency,
@@ -302,10 +302,10 @@ function getSafeStartDayState(
   return null;
 }
 
-function getSafeReminderState(
+async function getSafeReminderState(
   userId: number,
-): { currency: CurrencyCode; monthlyBudget: number; budgetStartDay: number } | null {
-  const current = getUserState(userId);
+): Promise<{ currency: CurrencyCode; monthlyBudget: number; budgetStartDay: number } | null> {
+  const current = await getUserState(userId);
   if (current?.mode === 'onboarding_reminder') {
     return {
       currency: current.currency,
@@ -340,7 +340,7 @@ export async function handleOnboardingTextInput(
       return true;
     }
 
-    setUserState(from.id, {
+    await setUserState(from.id, {
       mode: 'onboarding_start_day',
       currency: pending.currency,
       monthlyBudget: amount,
@@ -365,7 +365,7 @@ export async function handleOnboardingTextInput(
       return true;
     }
 
-    setUserState(from.id, {
+    await setUserState(from.id, {
       mode: 'onboarding_reminder',
       currency: pending.currency,
       monthlyBudget: pending.monthlyBudget,

@@ -58,7 +58,7 @@ export async function handleExpenseMessage(ctx: Context): Promise<void> {
     return;
   }
 
-  const pending = getUserState(from.id);
+  const pending = await getUserState(from.id);
 
   // 0. Faol admin, onboarding yoki sozlamalar matn oqimlari
   if (pending) {
@@ -98,7 +98,7 @@ export async function handleExpenseMessage(ctx: Context): Promise<void> {
     const title = parsedFull ? parsedFull.title : pending.categoryName.toLowerCase();
     const amount = parsedFull ? parsedFull.amount : (parsedAmountOnly as number);
 
-    clearUserState(from.id);
+    await clearUserState(from.id);
 
     const saved = await createTransaction({
       telegramUserId: from.id,
@@ -127,7 +127,7 @@ export async function handleExpenseMessage(ctx: Context): Promise<void> {
   if (pending?.mode === 'edit_expense') {
     const existing = await getTransactionByIdForUser(pending.transactionId, from.id);
     if (!existing) {
-      clearUserState(from.id);
+      await clearUserState(from.id);
       await ctx.reply("Bu xarajat topilmadi yoki allaqachon o'chirilgan.");
       return;
     }
@@ -154,7 +154,7 @@ export async function handleExpenseMessage(ctx: Context): Promise<void> {
       amount: updatedAmount,
     });
 
-    clearUserState(from.id);
+    await clearUserState(from.id);
 
     if (!updated) {
       await ctx.reply("Xarajatni yangilab bo'lmadi.");

@@ -13,7 +13,7 @@ export async function handleAddExpenseMenu(ctx: Context): Promise<void> {
     return;
   }
 
-  clearUserState(userId);
+  await clearUserState(userId);
   const allCategories = await listCategories();
 
   await ctx.reply(

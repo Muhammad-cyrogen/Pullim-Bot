@@ -33,7 +33,7 @@ export async function handleExpenseCallbacks(ctx: Context): Promise<void> {
   }
 
   if (data === 'flow:cancel') {
-    clearUserState(userId);
+    await clearUserState(userId);
     await ctx.answerCallbackQuery('Bekor qilindi');
     try {
       await ctx.editMessageText('❌ Amal bekor qilindi.');
@@ -57,7 +57,7 @@ export async function handleExpenseCallbacks(ctx: Context): Promise<void> {
       return;
     }
 
-    setUserState(userId, {
+    await setUserState(userId, {
       mode: 'add_expense_input',
       categoryId: category.id,
       categoryName: category.name,
@@ -172,7 +172,7 @@ export async function handleExpenseCallbacks(ctx: Context): Promise<void> {
       return;
     }
 
-    setUserState(userId, {
+    await setUserState(userId, {
       mode: 'edit_expense',
       transactionId: tx.id,
       chatId,
@@ -204,7 +204,7 @@ export async function handleExpenseCallbacks(ctx: Context): Promise<void> {
       return;
     }
 
-    clearUserState(userId);
+    await clearUserState(userId);
     const budgetStatus = await getBudgetStatus(userId);
     const summaryLines = formatBudgetSummaryLines(budgetStatus, budgetStatus.currency);
     await ctx.answerCallbackQuery("O'chirildi");

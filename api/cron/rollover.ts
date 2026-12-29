@@ -1,4 +1,5 @@
 import { verifyCronRequest } from '../../src/services/cron-auth.js';
+import { reportUnexpectedError } from '../../src/services/monitoring.js';
 import { runDailyRolloverNotifications } from '../../src/services/notifications.js';
 
 async function handleCronRollover(request: Request): Promise<Response> {
@@ -11,7 +12,14 @@ async function handleCronRollover(request: Request): Promise<Response> {
     const report = await runDailyRolloverNotifications();
     return Response.json({ ok: true, report }, { status: 200 });
   } catch (error) {
-    console.error('Yangi oy rollover cron xatosi:', error);
+    await reportUnexpectedError({
+      source: 'cron:rollover',
+      error,
+      meta: {
+        endpoint: '/api/cron/rollover',
+        httpMethod: request.method,
+      },
+    });
     return Response.json(
       { ok: false, error: "Yangi oy rollover vazifasida xatolik yuz berdi." },
       { status: 500 },

@@ -62,4 +62,19 @@ export const config = {
     const value = process.env.CRON_SECRET?.trim();
     return value ? value : null;
   },
+  get webhookSecret(): string | null {
+    const value = process.env.WEBHOOK_SECRET?.trim();
+    return value ? value : null;
+  },
+  get appUrl(): string | null {
+    const raw =
+      process.env.APP_URL?.trim() ||
+      process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim() ||
+      process.env.VERCEL_URL?.trim();
+    if (!raw) {
+      return null;
+    }
+    const normalized = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+    return normalized.replace(/\/+$/, '');
+  },
 };

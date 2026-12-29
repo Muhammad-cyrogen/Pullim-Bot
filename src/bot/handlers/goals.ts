@@ -173,7 +173,7 @@ export async function handleGoalsMenu(ctx: Context): Promise<void> {
     return;
   }
 
-  clearUserState(from.id);
+  await clearUserState(from.id);
   await ensureUser({
     telegramUserId: from.id,
     username: from.username,
@@ -209,7 +209,7 @@ export async function handleGoalCallback(ctx: Context): Promise<void> {
   });
 
   if (data === 'goal:list') {
-    clearUserState(from.id);
+    await clearUserState(from.id);
     const [budgetStatus, goals] = await Promise.all([
       getBudgetStatus(from.id),
       listSavingsGoals(from.id),
@@ -223,7 +223,7 @@ export async function handleGoalCallback(ctx: Context): Promise<void> {
   }
 
   if (data === 'goal:new') {
-    setUserState(from.id, { mode: 'goal_create_input' });
+    await setUserState(from.id, { mode: 'goal_create_input' });
     await ctx.answerCallbackQuery();
     await ctx.reply(
       "🎯 Yangi maqsad nomi va maqsad summasini yozing.\nMasalan: `Noutbuk 5 mln`, `Telefon 3000000` yoki `Kurs 800k`",
@@ -257,7 +257,7 @@ export async function handleGoalCallback(ctx: Context): Promise<void> {
   const currency = budgetStatus.currency;
 
   if (action === 'view') {
-    clearUserState(from.id);
+    await clearUserState(from.id);
     await ctx.answerCallbackQuery();
     await ctx.editMessageText(
       formatGoalDetailText(goal, currency, budgetStatus.remainingPeriodBudget),
@@ -281,7 +281,7 @@ export async function handleGoalCallback(ctx: Context): Promise<void> {
     }
 
     const p = calculateGoalProgress(goal.savedAmount, goal.targetAmount);
-    setUserState(from.id, {
+    await setUserState(from.id, {
       mode: 'goal_deposit_amount',
       goalId: goal.id,
       goalTitle: goal.title,
@@ -319,7 +319,7 @@ export async function handleGoalCallback(ctx: Context): Promise<void> {
       return;
     }
 
-    setUserState(from.id, {
+    await setUserState(from.id, {
       mode: 'goal_withdraw_amount',
       goalId: goal.id,
       goalTitle: goal.title,
@@ -364,7 +364,7 @@ export async function handleGoalCallback(ctx: Context): Promise<void> {
   if (action === 'cancel_refund' || action === 'cancel_norefund') {
     const refund = action === 'cancel_refund';
     const result = await cancelSavingsGoal(from.id, goal.id, refund);
-    clearUserState(from.id);
+    await clearUserState(from.id);
 
     if (!result.ok) {
       await ctx.answerCallbackQuery({ text: result.error, show_alert: true });
@@ -429,7 +429,7 @@ export async function handleGoalTextInput(
       return true;
     }
 
-    clearUserState(from.id);
+    await clearUserState(from.id);
     const budgetStatus = await getBudgetStatus(from.id);
 
     await ctx.reply(
@@ -465,7 +465,7 @@ export async function handleGoalTextInput(
       return true;
     }
 
-    clearUserState(from.id);
+    await clearUserState(from.id);
     const budgetStatus = result.budgetStatus!;
     const header = result.justCompleted
       ? `🎉 Tabriklaymiz! "${result.goal.title}" maqsadi 100% ga yetdi va Yakunlandi!`
@@ -503,7 +503,7 @@ export async function handleGoalTextInput(
       return true;
     }
 
-    clearUserState(from.id);
+    await clearUserState(from.id);
     const budgetStatus = result.budgetStatus!;
     const header = `↩️ ${formatCurrency(amount, budgetStatus.currency)} oylik balansga qaytarildi`;
 

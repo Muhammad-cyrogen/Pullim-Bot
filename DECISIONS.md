@@ -24,6 +24,7 @@ Qarorlar jurnali (`sana · qaror · sabab`). Muhim mahsulot yoki texnik o'zgaris
 - **2026-12-28 · Supabase ulanishi: Transaction pooler (6543-port), `prepare: false` va `ssl: 'require'`** · Supabase bepul tarifida direct ulanish faqat IPv6 bo'lgani uchun IPv4 muhitlarda barqaror va xavfsiz ulanish ta'minlandi.
 - **2026-12-29 · Boshlang'ich kategoriyalar va kalit so'zlar lug'ati: 7 ta tizim kategoriyasi (`Ovqat`, `Yo'lkira`, `Ijara`, `O'qish`, `Ko'ngilochar`, `Sog'liq`, `Boshqa`)** · Talabalar kundalik xarajatlari qamrab olindi, avtomatik aniqlash (`src/services/categories.ts`) va seed (`src/db/seed.ts`) bilan bazaga ulandi.
 - **2026-12-29 · Vaqt zonasi: `UTC+5` (`Asia/Tashkent`) standart** · Asosiy auditoriya O'zbekiston talabalari bo'lgani, barcha hisobot va byudjet davrlari `UTC+5` da hisoblangani va v1 sozlash oqimini sodda saqlash uchun `UTC+5` standart qabul qilindi; bazadagi `users.timezone` ustuni kelajakda ko'p vaqt zonali kengaytirish uchun saqlanadi.
+- **2026-12-29 · Serverless bosqichli holat: PostgreSQL `user_states` jadvali (`drizzle/0003_s6_user_states.sql`)** · Vercel serverless muhitida cold-start yoki alohida instansiyalar orasida onboarding, tahrirlash va maqsad kiritish holatlari yo'qolmasligi uchun xotiradagi holat bazaga ko'chirildi.
 
 ## OCHIQ SAVOLLAR
 

@@ -35,7 +35,7 @@ export async function handleAdminCommand(ctx: Context): Promise<void> {
     return;
   }
 
-  clearUserState(userId);
+  await clearUserState(userId);
   const stats = await getAdminStats();
 
   await ctx.reply(formatAdminStatsText(stats), {
@@ -56,7 +56,7 @@ export async function handleAdminCallback(ctx: Context): Promise<void> {
   }
 
   if (data === 'adm:refresh') {
-    clearUserState(userId);
+    await clearUserState(userId);
     const stats = await getAdminStats();
     await ctx.answerCallbackQuery('Yangilandi');
     try {
@@ -72,7 +72,7 @@ export async function handleAdminCallback(ctx: Context): Promise<void> {
   }
 
   if (data === 'adm:cancel') {
-    clearUserState(userId);
+    await clearUserState(userId);
     await ctx.answerCallbackQuery('Bekor qilindi');
     try {
       await ctx.editMessageText("❌ E'lon yuborish bekor qilindi.");
@@ -83,7 +83,7 @@ export async function handleAdminCallback(ctx: Context): Promise<void> {
   }
 
   if (data === 'adm:broadcast') {
-    setUserState(userId, { mode: 'admin_broadcast_text' });
+    await setUserState(userId, { mode: 'admin_broadcast_text' });
     await ctx.answerCallbackQuery();
     await ctx.reply(
       "📢 Barcha foydalanuvchilarga yuboriladigan e'lon matnini yozing:",
@@ -95,14 +95,14 @@ export async function handleAdminCallback(ctx: Context): Promise<void> {
   }
 
   if (data === 'adm:broadcast_send') {
-    const pending = getUserState(userId);
+    const pending = await getUserState(userId);
     if (pending?.mode !== 'admin_broadcast_confirm') {
       await ctx.answerCallbackQuery("E'lon sessiyasi tugagan");
       return;
     }
 
     const messageText = pending.text;
-    clearUserState(userId);
+    await clearUserState(userId);
 
     const recipients = await listBroadcastRecipientIds();
     await ctx.answerCallbackQuery('Yuborilmoqda...');
@@ -137,7 +137,7 @@ export async function handleAdminTextInput(
   }
 
   if (!isAdminUser(userId)) {
-    clearUserState(userId);
+    await clearUserState(userId);
     await ctx.reply(UNAUTHORIZED_TEXT);
     return true;
   }
@@ -150,7 +150,7 @@ export async function handleAdminTextInput(
     return true;
   }
 
-  setUserState(userId, {
+  await setUserState(userId, {
     mode: 'admin_broadcast_confirm',
     text: trimmed,
   });

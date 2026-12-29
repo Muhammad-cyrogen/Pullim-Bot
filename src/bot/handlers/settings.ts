@@ -60,7 +60,7 @@ export async function handleSettingsMenu(ctx: Context): Promise<void> {
     return;
   }
 
-  clearUserState(from.id);
+  await clearUserState(from.id);
   const user = await ensureUser({
     telegramUserId: from.id,
     username: from.username,
@@ -75,11 +75,39 @@ export async function handleSettingsMenu(ctx: Context): Promise<void> {
 export async function handleSupportMenu(ctx: Context): Promise<void> {
   const from = ctx.from;
   if (from) {
-    clearUserState(from.id);
+    await clearUserState(from.id);
   }
 
   const supportUsername = config.supportUsername;
   await ctx.reply(buildSupportMessage(supportUsername), {
+    reply_markup: buildSupportKeyboard(supportUsername),
+  });
+}
+
+export async function handleHelpCommand(ctx: Context): Promise<void> {
+  const from = ctx.from;
+  if (from) {
+    await clearUserState(from.id);
+  }
+
+  const supportUsername = config.supportUsername;
+  const lines = [
+    "❓ Pullim — qisqa qo'llanma",
+    '',
+    '• Xarajat yozish: `kofe 18000`, `taksi 15k`, `lavash 25 ming`',
+    "• Qo'shimcha daromad: `+150000 stipendiya` yoki `+200k`",
+    '• /report — Bugun / Shu hafta / Shu oy hisoboti va grafik',
+    "• /goals — Jamg'arma maqsadlarini yaratish va boshqarish",
+    '• /settings — Oylik byudjet, valyuta, boshlanish kuni va eslatma',
+    "• /delete — Barcha shaxsiy ma'lumotlarni o'chirish",
+    '',
+    supportUsername
+      ? `💬 Yordam va aloqa: @${supportUsername}`
+      : "💬 Savol va takliflar uchun pastdagi `Yordam / Aloqa` tugmasidan foydalaning.",
+  ];
+
+  await ctx.reply(lines.join('\n'), {
+    parse_mode: 'Markdown',
     reply_markup: buildSupportKeyboard(supportUsername),
   });
 }
@@ -98,7 +126,7 @@ export async function handleSettingsCallback(ctx: Context): Promise<void> {
   });
 
   if (data === 'set:menu') {
-    clearUserState(from.id);
+    await clearUserState(from.id);
     await ctx.answerCallbackQuery();
     await ctx.editMessageText(formatSettingsText(user), {
       reply_markup: buildSettingsKeyboard(config.supportUsername),
@@ -107,7 +135,7 @@ export async function handleSettingsCallback(ctx: Context): Promise<void> {
   }
 
   if (data === 'set:support') {
-    clearUserState(from.id);
+    await clearUserState(from.id);
     await ctx.answerCallbackQuery();
     await ctx.reply(buildSupportMessage(config.supportUsername), {
       reply_markup: buildSupportKeyboard(config.supportUsername),
@@ -116,7 +144,7 @@ export async function handleSettingsCallback(ctx: Context): Promise<void> {
   }
 
   if (data === 'set:currency') {
-    clearUserState(from.id);
+    await clearUserState(from.id);
     await ctx.answerCallbackQuery();
     await ctx.editMessageText(
       `💱 Joriy valyuta: ${user.currency}\n\nYangi asosiy valyutani tanlang:`,
@@ -130,7 +158,7 @@ export async function handleSettingsCallback(ctx: Context): Promise<void> {
   if (data === 'set:cur:UZS' || data === 'set:cur:USD') {
     const currency: CurrencyCode = data.endsWith('USD') ? 'USD' : 'UZS';
     const updated = await updateUserSettings(from.id, { currency });
-    clearUserState(from.id);
+    await clearUserState(from.id);
 
     if (!updated) {
       await ctx.answerCallbackQuery('Foydalanuvchi topilmadi');
@@ -145,7 +173,7 @@ export async function handleSettingsCallback(ctx: Context): Promise<void> {
   }
 
   if (data === 'set:budget') {
-    setUserState(from.id, { mode: 'settings_edit_budget' });
+    await setUserState(from.id, { mode: 'settings_edit_budget' });
     const example = user.currency === 'USD' ? '`250`' : '`1500000` yoki `1.5 mln`';
     await ctx.answerCallbackQuery();
     await ctx.editMessageText(
@@ -166,7 +194,7 @@ export async function handleSettingsCallback(ctx: Context): Promise<void> {
     }
 
     const updated = await updateUserSettings(from.id, { monthlyBudget: amount });
-    clearUserState(from.id);
+    await clearUserState(from.id);
 
     if (!updated) {
       await ctx.answerCallbackQuery('Foydalanuvchi topilmadi');
@@ -181,7 +209,7 @@ export async function handleSettingsCallback(ctx: Context): Promise<void> {
   }
 
   if (data === 'set:start_day') {
-    setUserState(from.id, { mode: 'settings_edit_start_day' });
+    await setUserState(from.id, { mode: 'settings_edit_start_day' });
     await ctx.answerCallbackQuery();
     await ctx.editMessageText(
       `📅 Joriy boshlanish kuni: har oyning ${user.budgetStartDay}-kuni\n\nYangi kunni tanlang yoki 1–28 oralig'ida son yozing:`,
@@ -200,7 +228,7 @@ export async function handleSettingsCallback(ctx: Context): Promise<void> {
     }
 
     const updated = await updateUserSettings(from.id, { budgetStartDay: day });
-    clearUserState(from.id);
+    await clearUserState(from.id);
 
     if (!updated) {
       await ctx.answerCallbackQuery('Foydalanuvchi topilmadi');
@@ -215,7 +243,7 @@ export async function handleSettingsCallback(ctx: Context): Promise<void> {
   }
 
   if (data === 'set:reminder') {
-    setUserState(from.id, { mode: 'settings_edit_reminder' });
+    await setUserState(from.id, { mode: 'settings_edit_reminder' });
     await ctx.answerCallbackQuery();
     await ctx.editMessageText(
       `⏰ Joriy eslatma vaqti: ${formatReminderTime(user.reminderHour, user.reminderEnabled)}\n\nYangi soatni tanlang yoki 0–23 oralig'ida son yozing (masalan \`21\` yoki \`21:00\`):`,
@@ -248,7 +276,7 @@ export async function handleSettingsCallback(ctx: Context): Promise<void> {
       });
     }
 
-    clearUserState(from.id);
+    await clearUserState(from.id);
     if (!updated) {
       await ctx.answerCallbackQuery('Foydalanuvchi topilmadi');
       return;
@@ -282,7 +310,7 @@ export async function handleSettingsTextInput(
     }
 
     const updated = await updateUserSettings(from.id, { monthlyBudget: amount });
-    clearUserState(from.id);
+    await clearUserState(from.id);
     if (!updated) {
       await ctx.reply('Profil topilmadi. /start bosing.');
       return true;
@@ -304,7 +332,7 @@ export async function handleSettingsTextInput(
     }
 
     const updated = await updateUserSettings(from.id, { budgetStartDay: day });
-    clearUserState(from.id);
+    await clearUserState(from.id);
     if (!updated) {
       await ctx.reply('Profil topilmadi. /start bosing.');
       return true;
@@ -330,7 +358,7 @@ export async function handleSettingsTextInput(
       reminderEnabled: true,
       reminderHour: hour,
     });
-    clearUserState(from.id);
+    await clearUserState(from.id);
     if (!updated) {
       await ctx.reply('Profil topilmadi. /start bosing.');
       return true;

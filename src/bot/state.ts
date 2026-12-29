@@ -1,4 +1,6 @@
-import type { CurrencyCode } from '../db/schema.js';
+import { eq } from 'drizzle-orm';
+import { getDb } from '../db/index.js';
+import { userStates, type CurrencyCode } from '../db/schema.js';
 
 export type UserPendingState =
   | {
@@ -82,29 +84,60 @@ export type UserPendingStateInput = UserPendingState extends infer T
   : never;
 
 const STATE_TTL_MS = 15 * 60 * 1000;
-const stateMap = new Map<number, UserPendingState>();
 
-export function setUserState(telegramUserId: number, state: UserPendingStateInput): void {
-  stateMap.set(telegramUserId, {
-    ...state,
-    expiresAt: Date.now() + STATE_TTL_MS,
-  } as UserPendingState);
+export async function setUserState(
+  telegramUserId: number,
+  state: UserPendingStateInput,
+): Promise<void> {
+  const db = getDb();
+  const now = new Date();
+  const expiresAt = new Date(now.getTime() + STATE_TTL_MS);
+
+  await db
+    .insert(userStates)
+    .values({
+      telegramUserId,
+      state: state as Record<string, unknown>,
+      expiresAt,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: userStates.telegramUserId,
+      set: {
+        state: state as Record<string, unknown>,
+        expiresAt,
+        updatedAt: now,
+      },
+    });
 }
 
-export function getUserState(telegramUserId: number): UserPendingState | undefined {
-  const current = stateMap.get(telegramUserId);
-  if (!current) {
+export async function getUserState(
+  telegramUserId: number,
+): Promise<UserPendingState | undefined> {
+  const db = getDb();
+  const [row] = await db
+    .select()
+    .from(userStates)
+    .where(eq(userStates.telegramUserId, telegramUserId))
+    .limit(1);
+
+  if (!row) {
     return undefined;
   }
 
-  if (Date.now() > current.expiresAt) {
-    stateMap.delete(telegramUserId);
+  const expiresAtMs = row.expiresAt.getTime();
+  if (Date.now() > expiresAtMs) {
+    await db.delete(userStates).where(eq(userStates.telegramUserId, telegramUserId));
     return undefined;
   }
 
-  return current;
+  return {
+    ...(row.state as UserPendingStateInput),
+    expiresAt: expiresAtMs,
+  } as UserPendingState;
 }
 
-export function clearUserState(telegramUserId: number): void {
-  stateMap.delete(telegramUserId);
+export async function clearUserState(telegramUserId: number): Promise<void> {
+  const db = getDb();
+  await db.delete(userStates).where(eq(userStates.telegramUserId, telegramUserId));
 }

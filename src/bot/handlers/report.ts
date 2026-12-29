@@ -20,7 +20,7 @@ export async function handleReportMenu(ctx: Context): Promise<void> {
     return;
   }
 
-  clearUserState(userId);
+  await clearUserState(userId);
   await ctx.reply('📊 Hisobot davrini tanlang:', {
     reply_markup: buildReportPeriodKeyboard(),
   });

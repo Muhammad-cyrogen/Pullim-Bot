@@ -1,0 +1,107 @@
+name: Supabase PostgreSQL Backup & Restore Verify
+
+on:
+  schedule:
+    # Har kuni 02:00 UTC (07:00 Toshkent vaqti)
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: PostgreSQL Backup va Restore Tekshiruvi
+    runs-on: ubuntu-latest
+
+    services:
+      verify-postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: verify_password
+          POSTGRES_DB: verify_restore
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d verify_restore"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: PostgreSQL 17 client o'rnatish
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-common ca-certificates curl gnupg
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-17
+          pg_dump --version
+
+      - name: Zaxira nusxa (pg_dump) olish
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "XATO: GitHub Actions Secrets ichida DATABASE_URL sozlanmagan." >&2
+            exit 1
+          fi
+
+          mkdir -p backups
+          TIMESTAMP=$(date -u +"%Y%m%d-%H%M%S")
+          BACKUP_FILE="backups/pullim-${TIMESTAMP}.dump"
+          echo "BACKUP_FILE=${BACKUP_FILE}" >> "$GITHUB_ENV"
+
+          pg_dump "$DATABASE_URL" \
+            --schema=public \
+            --format=custom \
+            --no-owner \
+            --no-privileges \
+            --file="$BACKUP_FILE"
+
+          if [ ! -s "$BACKUP_FILE" ]; then
+            echo "XATO: Backup fayli bo'sh chiqdi." >&2
+            exit 1
+          fi
+
+          ls -lh "$BACKUP_FILE"
+
+      - name: Backup tarkibi va tiklash (restore) sinovi
+        env:
+          PGPASSWORD: verify_password
+        run: |
+          pg_restore --list "$BACKUP_FILE" > backups/toc.txt
+          head -n 30 backups/toc.txt
+
+          for tbl in users budget_periods categories savings_goals transactions; do
+            if ! grep -q "TABLE public ${tbl} " backups/toc.txt; then
+              echo "XATO: Backup tarkibida '${tbl}' jadvali topilmadi." >&2
+              exit 1
+            fi
+          done
+
+          pg_restore \
+            --host=127.0.0.1 \
+            --port=5432 \
+            --username=postgres \
+            --dbname=verify_restore \
+            --no-owner \
+            --no-privileges \
+            --exit-on-error \
+            "$BACKUP_FILE"
+
+          psql -h 127.0.0.1 -p 5432 -U postgres -d verify_restore -c "
+            SELECT table_name, (xpath('/row/cnt/text()', query_to_xml(format('SELECT count(*) AS cnt FROM public.%I', table_name), false, true, '')))[1]::text::int AS row_count
+            FROM information_schema.tables
+            WHERE table_schema = 'public'
+            ORDER BY table_name;
+          "
+
+      - name: Backup faylini artifact sifatida saqlash (30 kun)
+        uses: actions/upload-artifact@v4
+        with:
+          name: pullim-db-backup-${{ github.run_number }}
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 30
+          if-no-files-found: error

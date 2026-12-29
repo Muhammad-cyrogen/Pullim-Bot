@@ -26,7 +26,7 @@ export async function handleDeleteCommand(ctx: Context): Promise<void> {
     return;
   }
 
-  clearUserState(userId);
+  await clearUserState(userId);
   await ctx.reply(STEP_1_TEXT, {
     reply_markup: buildDeleteStep1Keyboard(),
   });
@@ -40,7 +40,7 @@ export async function handleDeleteCallback(ctx: Context): Promise<void> {
   }
 
   if (data === 'del:step1') {
-    clearUserState(userId);
+    await clearUserState(userId);
     await ctx.answerCallbackQuery();
     await ctx.editMessageText(STEP_1_TEXT, {
       reply_markup: buildDeleteStep1Keyboard(),
@@ -57,7 +57,7 @@ export async function handleDeleteCallback(ctx: Context): Promise<void> {
   }
 
   if (data === 'del:cancel') {
-    clearUserState(userId);
+    await clearUserState(userId);
     await ctx.answerCallbackQuery('Bekor qilindi');
     try {
       await ctx.editMessageText("✅ Ma'lumotlaringiz saqlab qolindi.");
@@ -68,7 +68,7 @@ export async function handleDeleteCallback(ctx: Context): Promise<void> {
   }
 
   if (data === 'del:confirm') {
-    clearUserState(userId);
+    await clearUserState(userId);
     const deleted = await deleteUserAccount(userId);
     await ctx.answerCallbackQuery(deleted ? "O'chirildi" : 'Topilmadi');
 
