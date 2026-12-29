@@ -1,30 +1,152 @@
 import type { Context } from 'grammy';
-import { parseExpenseText } from '../../services/expense-parser.js';
-import { createTransaction } from '../../services/transactions.js';
-import { formatAmount } from '../../utils/format.js';
+import { formatCategoryLabel } from '../../services/categories.js';
+import { parseAmountOnly, parseExpenseText } from '../../services/expense-parser.js';
+import {
+  createTransaction,
+  getTransactionByIdForUser,
+  updateTransactionDetails,
+  type TransactionWithCategory,
+} from '../../services/transactions.js';
+import { formatCurrency } from '../../utils/format.js';
+import {
+  buildCancelFlowKeyboard,
+  buildExpenseActionsKeyboard,
+} from '../keyboards.js';
+import { clearUserState, getUserState } from '../state.js';
+
+export function formatExpenseCard(
+  tx: TransactionWithCategory,
+  header = '✅ Saqlandi',
+): string {
+  return [
+    header,
+    '',
+    `${formatCategoryLabel(tx.category)}`,
+    `📝 ${tx.title}`,
+    `💵 ${formatCurrency(tx.amount)}`,
+  ].join('\n');
+}
 
 export async function handleExpenseMessage(ctx: Context): Promise<void> {
   const text = ctx.message?.text;
-  const userId = ctx.from?.id;
+  const from = ctx.from;
 
-  if (!text || !userId) {
+  if (!text || !from) {
     return;
   }
 
+  const pending = getUserState(from.id);
+
+  // 1. Tugma orqali xarajat kiritish oqimi: kategoriya tanlangan, nom/summa kutilmoqda
+  if (pending?.mode === 'add_expense_input') {
+    const parsedFull = parseExpenseText(text);
+    const parsedAmountOnly = parsedFull ? null : parseAmountOnly(text);
+
+    if (!parsedFull && parsedAmountOnly === null) {
+      await ctx.reply(
+        `Kategoriya: ${pending.categoryEmoji} ${pending.categoryName}\nXarajat nomi va summasini yoki faqat summani yozing.\nMasalan: \`taksi 15000\`, \`lavash 25k\` yoki \`15000\``,
+        {
+          parse_mode: 'Markdown',
+          reply_markup: buildCancelFlowKeyboard(),
+        },
+      );
+      return;
+    }
+
+    const title = parsedFull ? parsedFull.title : pending.categoryName.toLowerCase();
+    const amount = parsedFull ? parsedFull.amount : (parsedAmountOnly as number);
+
+    clearUserState(from.id);
+
+    const saved = await createTransaction({
+      telegramUserId: from.id,
+      username: from.username,
+      firstName: from.first_name,
+      title,
+      amount,
+      type: 'expense',
+      categoryId: pending.categoryId,
+    });
+
+    await ctx.reply(formatExpenseCard(saved), {
+      reply_markup: buildExpenseActionsKeyboard(saved.id),
+    });
+    return;
+  }
+
+  // 2. Mavjud xarajatni tahrirlash oqimi
+  if (pending?.mode === 'edit_expense') {
+    const existing = await getTransactionByIdForUser(pending.transactionId, from.id);
+    if (!existing) {
+      clearUserState(from.id);
+      await ctx.reply("Bu xarajat topilmadi yoki allaqachon o'chirilgan.");
+      return;
+    }
+
+    const parsedFull = parseExpenseText(text);
+    const parsedAmountOnly = parsedFull ? null : parseAmountOnly(text);
+
+    if (!parsedFull && parsedAmountOnly === null) {
+      await ctx.reply(
+        "Yangi nom va summani yoki faqat yangi summani yozing.\nMasalan: `kofe 20000`, `25k lavash` yoki `20000`",
+        {
+          parse_mode: 'Markdown',
+          reply_markup: buildCancelFlowKeyboard(),
+        },
+      );
+      return;
+    }
+
+    const updatedTitle = parsedFull ? parsedFull.title : existing.title;
+    const updatedAmount = parsedFull ? parsedFull.amount : (parsedAmountOnly as number);
+
+    const updated = await updateTransactionDetails(pending.transactionId, from.id, {
+      title: updatedTitle,
+      amount: updatedAmount,
+    });
+
+    clearUserState(from.id);
+
+    if (!updated) {
+      await ctx.reply("Xarajatni yangilab bo'lmadi.");
+      return;
+    }
+
+    const cardText = formatExpenseCard(updated, '✏️ Yangilandi');
+
+    try {
+      await ctx.api.editMessageText(pending.chatId, pending.messageId, cardText, {
+        reply_markup: buildExpenseActionsKeyboard(updated.id),
+      });
+      await ctx.reply('✅ Xarajat muvaffaqiyatli yangilandi.');
+    } catch {
+      await ctx.reply(cardText, {
+        reply_markup: buildExpenseActionsKeyboard(updated.id),
+      });
+    }
+    return;
+  }
+
+  // 3. Oddiy tezkor xarajat kiritish ("kofe 18000", "taksi 15k", "25 ming lavash")
   const parsed = parseExpenseText(text);
   if (!parsed) {
     await ctx.reply(
-      "Xarajat kiritish uchun nom va summani yozing.\nMasalan: `kofe 18000` yoki `18000 kofe`",
+      "Xarajat kiritish uchun nom va summani yozing.\nMasalan: `kofe 18000`, `taksi 15k` yoki `lavash 25 ming`\nYoki pastdagi `➕ Xarajat` tugmasidan foydalaning.",
       { parse_mode: 'Markdown' },
     );
     return;
   }
 
   const saved = await createTransaction({
-    telegramUserId: userId,
+    telegramUserId: from.id,
+    username: from.username,
+    firstName: from.first_name,
     title: parsed.title,
     amount: parsed.amount,
+    type: 'expense',
   });
 
-  await ctx.reply(`✅ Saqlandi: ${saved.title} — ${formatAmount(saved.amount)}`);
+  await ctx.reply(formatExpenseCard(saved), {
+    reply_markup: buildExpenseActionsKeyboard(saved.id),
+  });
 }

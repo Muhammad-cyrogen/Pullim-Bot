@@ -9,10 +9,13 @@
     "start": "tsx src/index.ts",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test src/**/*.test.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/db/migrate.ts",
     "db:push": "drizzle-kit push",
     "db:seed": "tsx src/db/seed.ts"
   },
   "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "dotenv": "^16.4.7",
     "drizzle-orm": "^0.38.4",
     "grammy": "^1.35.0",

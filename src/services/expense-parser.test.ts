@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { formatAmount } from '../utils/format.js';
-import { parseExpenseText } from './expense-parser.js';
+import { parseAmountOnly, parseExpenseText } from './expense-parser.js';
 
 describe('parseExpenseText', () => {
   it('parses title then amount', () => {
@@ -29,6 +29,33 @@ describe('parseExpenseText', () => {
     });
   });
 
+  it('parses shorthand k, ming, m, mln formats', () => {
+    assert.deepEqual(parseExpenseText('taksi 15k'), {
+      title: 'taksi',
+      amount: 15000,
+    });
+    assert.deepEqual(parseExpenseText('15K taksi'), {
+      title: 'taksi',
+      amount: 15000,
+    });
+    assert.deepEqual(parseExpenseText('lavash 25 ming'), {
+      title: 'lavash',
+      amount: 25000,
+    });
+    assert.deepEqual(parseExpenseText('25.5 ming tushlik osh'), {
+      title: 'tushlik osh',
+      amount: 25500,
+    });
+    assert.deepEqual(parseExpenseText('ijara 1.5 mln'), {
+      title: 'ijara',
+      amount: 1500000,
+    });
+    assert.deepEqual(parseExpenseText('1.2m kontrakt'), {
+      title: 'kontrakt',
+      amount: 1200000,
+    });
+  });
+
   it('parses decimal amounts', () => {
     assert.deepEqual(parseExpenseText('kofe 4.50'), {
       title: 'kofe',
@@ -43,6 +70,17 @@ describe('parseExpenseText', () => {
     assert.equal(parseExpenseText('kofe 0'), null);
     assert.equal(parseExpenseText('kofe -5000'), null);
     assert.equal(parseExpenseText('   '), null);
+  });
+});
+
+describe('parseAmountOnly', () => {
+  it('parses standalone numeric and shorthand amounts', () => {
+    assert.equal(parseAmountOnly('18000'), 18000);
+    assert.equal(parseAmountOnly('15k'), 15000);
+    assert.equal(parseAmountOnly('25 ming'), 25000);
+    assert.equal(parseAmountOnly('1.5 mln'), 1500000);
+    assert.equal(parseAmountOnly('kofe'), null);
+    assert.equal(parseAmountOnly('0'), null);
   });
 });
 
