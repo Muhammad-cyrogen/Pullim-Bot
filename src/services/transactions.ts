@@ -1,7 +1,7 @@
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { getDb } from '../db/index.js';
 import {
-  SEED_USER_ID,
+  budgetPeriods,
   categories,
   transactions,
   type Category,
@@ -26,9 +26,17 @@ export interface CreateTransactionInput {
   note?: string | null;
 }
 
+export function assertValidTelegramUserId(telegramUserId: number): void {
+  if (!Number.isSafeInteger(telegramUserId) || telegramUserId <= 0) {
+    throw new Error("Noto'g'ri foydalanuvchi identifikatori.");
+  }
+}
+
 export async function createTransaction(
   input: CreateTransactionInput,
 ): Promise<TransactionWithCategory> {
+  assertValidTelegramUserId(input.telegramUserId);
+
   const profile: TelegramProfile = {
     telegramUserId: input.telegramUserId,
     username: input.username,
@@ -46,12 +54,24 @@ export async function createTransaction(
   }
 
   const db = getDb();
+  const [activePeriod] = await db
+    .select({ id: budgetPeriods.id })
+    .from(budgetPeriods)
+    .where(
+      and(
+        eq(budgetPeriods.telegramUserId, input.telegramUserId),
+        eq(budgetPeriods.status, 'active'),
+      ),
+    )
+    .limit(1);
+
   const [created] = await db
     .insert(transactions)
     .values({
       telegramUserId: input.telegramUserId,
       type: txType,
       categoryId: resolvedCategory?.id ?? null,
+      budgetPeriodId: activePeriod?.id ?? null,
       title: input.title,
       amount: input.amount.toFixed(2),
       note: input.note ?? null,
@@ -72,6 +92,8 @@ export async function getTransactionByIdForUser(
   id: number,
   telegramUserId: number,
 ): Promise<TransactionWithCategory | null> {
+  assertValidTelegramUserId(telegramUserId);
+
   const db = getDb();
   const [row] = await db
     .select({
@@ -98,6 +120,8 @@ export async function updateTransactionCategory(
   telegramUserId: number,
   categoryId: number,
 ): Promise<TransactionWithCategory | null> {
+  assertValidTelegramUserId(telegramUserId);
+
   const category = await getCategoryById(categoryId);
   if (!category) {
     return null;
@@ -128,6 +152,8 @@ export async function updateTransactionDetails(
   telegramUserId: number,
   patch: { title: string; amount: number },
 ): Promise<TransactionWithCategory | null> {
+  assertValidTelegramUserId(telegramUserId);
+
   const db = getDb();
   const [updated] = await db
     .update(transactions)
@@ -154,6 +180,8 @@ export async function deleteTransaction(
   id: number,
   telegramUserId: number,
 ): Promise<Transaction | null> {
+  assertValidTelegramUserId(telegramUserId);
+
   const db = getDb();
   const [deleted] = await db
     .delete(transactions)
@@ -167,6 +195,8 @@ export async function listRecentTransactions(
   telegramUserId: number,
   limit = 20,
 ): Promise<TransactionWithCategory[]> {
+  assertValidTelegramUserId(telegramUserId);
+
   const db = getDb();
   const rows = await db
     .select({
@@ -175,7 +205,7 @@ export async function listRecentTransactions(
     })
     .from(transactions)
     .leftJoin(categories, eq(transactions.categoryId, categories.id))
-    .where(inArray(transactions.telegramUserId, [telegramUserId, SEED_USER_ID]))
+    .where(eq(transactions.telegramUserId, telegramUserId))
     .orderBy(desc(transactions.createdAt), desc(transactions.id))
     .limit(limit);
 

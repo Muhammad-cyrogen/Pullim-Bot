@@ -1,3 +1,5 @@
+import type { CurrencyCode } from '../db/schema.js';
+
 export type UserPendingState =
   | {
       mode: 'add_expense_input';
@@ -12,17 +14,57 @@ export type UserPendingState =
       chatId: number;
       messageId: number;
       expiresAt: number;
+    }
+  | {
+      mode: 'onboarding_budget';
+      currency: CurrencyCode;
+      expiresAt: number;
+    }
+  | {
+      mode: 'onboarding_start_day';
+      currency: CurrencyCode;
+      monthlyBudget: number;
+      expiresAt: number;
+    }
+  | {
+      mode: 'onboarding_reminder';
+      currency: CurrencyCode;
+      monthlyBudget: number;
+      budgetStartDay: number;
+      expiresAt: number;
+    }
+  | {
+      mode: 'settings_edit_budget';
+      expiresAt: number;
+    }
+  | {
+      mode: 'settings_edit_start_day';
+      expiresAt: number;
+    }
+  | {
+      mode: 'settings_edit_reminder';
+      expiresAt: number;
+    }
+  | {
+      mode: 'admin_broadcast_text';
+      expiresAt: number;
+    }
+  | {
+      mode: 'admin_broadcast_confirm';
+      text: string;
+      expiresAt: number;
     };
+
+export type UserPendingStateInput = UserPendingState extends infer T
+  ? T extends { expiresAt: number }
+    ? Omit<T, 'expiresAt'>
+    : never
+  : never;
 
 const STATE_TTL_MS = 15 * 60 * 1000;
 const stateMap = new Map<number, UserPendingState>();
 
-export function setUserState(
-  telegramUserId: number,
-  state:
-    | Omit<Extract<UserPendingState, { mode: 'add_expense_input' }>, 'expiresAt'>
-    | Omit<Extract<UserPendingState, { mode: 'edit_expense' }>, 'expiresAt'>,
-): void {
+export function setUserState(telegramUserId: number, state: UserPendingStateInput): void {
   stateMap.set(telegramUserId, {
     ...state,
     expiresAt: Date.now() + STATE_TTL_MS,

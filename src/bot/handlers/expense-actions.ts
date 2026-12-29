@@ -5,6 +5,7 @@ import {
   getTransactionByIdForUser,
   updateTransactionCategory,
 } from '../../services/transactions.js';
+import { getUserByTelegramId } from '../../services/users.js';
 import { formatCurrency } from '../../utils/format.js';
 import {
   buildCancelFlowKeyboard,
@@ -73,6 +74,9 @@ export async function handleExpenseCallbacks(ctx: Context): Promise<void> {
     return;
   }
 
+  const user = await getUserByTelegramId(userId);
+  const currency = user?.currency ?? 'UZS';
+
   // Inline: Kategoriya menyusini ochish
   if (data.startsWith('tx:cat_menu:')) {
     const txId = parsePositiveInt(data.split(':')[2]);
@@ -89,9 +93,12 @@ export async function handleExpenseCallbacks(ctx: Context): Promise<void> {
 
     const allCategories = await listCategories();
     await ctx.answerCallbackQuery();
-    await ctx.editMessageText(`${formatExpenseCard(tx)}\n\nYangi kategoriyani tanlang:`, {
-      reply_markup: buildCategoryPickerKeyboard(tx.id, allCategories),
-    });
+    await ctx.editMessageText(
+      `${formatExpenseCard(tx, '✅ Saqlandi', currency)}\n\nYangi kategoriyani tanlang:`,
+      {
+        reply_markup: buildCategoryPickerKeyboard(tx.id, allCategories),
+      },
+    );
     return;
   }
 
@@ -112,7 +119,7 @@ export async function handleExpenseCallbacks(ctx: Context): Promise<void> {
     }
 
     await ctx.answerCallbackQuery('Kategoriya yangilandi');
-    await ctx.editMessageText(formatExpenseCard(updated, '✅ Kategoriya yangilandi'), {
+    await ctx.editMessageText(formatExpenseCard(updated, '✅ Kategoriya yangilandi', currency), {
       reply_markup: buildExpenseActionsKeyboard(updated.id),
     });
     return;
@@ -133,7 +140,7 @@ export async function handleExpenseCallbacks(ctx: Context): Promise<void> {
     }
 
     await ctx.answerCallbackQuery();
-    await ctx.editMessageText(formatExpenseCard(tx), {
+    await ctx.editMessageText(formatExpenseCard(tx, '✅ Saqlandi', currency), {
       reply_markup: buildExpenseActionsKeyboard(tx.id),
     });
     return;
@@ -165,7 +172,7 @@ export async function handleExpenseCallbacks(ctx: Context): Promise<void> {
 
     await ctx.answerCallbackQuery();
     await ctx.reply(
-      `✏️ Tahrirlash: *${tx.title}* — ${formatCurrency(tx.amount)}\n\nYangi nom va summani (masalan: \`kofe 20000\`) yoki faqat yangi summani (masalan: \`20000\`) yuboring:`,
+      `✏️ Tahrirlash: *${tx.title}* — ${formatCurrency(tx.amount, currency)}\n\nYangi nom va summani (masalan: \`kofe 20000\`) yoki faqat yangi summani (masalan: \`20000\`) yuboring:`,
       {
         parse_mode: 'Markdown',
         reply_markup: buildCancelFlowKeyboard(),
@@ -191,7 +198,7 @@ export async function handleExpenseCallbacks(ctx: Context): Promise<void> {
     clearUserState(userId);
     await ctx.answerCallbackQuery("O'chirildi");
     await ctx.editMessageText(
-      `🗑 O'chirildi: ${deleted.title} — ${formatCurrency(deleted.amount)}`,
+      `🗑 O'chirildi: ${deleted.title} — ${formatCurrency(deleted.amount, currency)}`,
     );
   }
 }

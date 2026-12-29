@@ -1,5 +1,6 @@
 import { InlineKeyboard, Keyboard } from 'grammy';
-import type { Category } from '../db/schema.js';
+import type { Category, CurrencyCode } from '../db/schema.js';
+import { formatCurrency } from '../utils/format.js';
 
 export const MENU_BUTTONS = {
   ADD_EXPENSE: '➕ Xarajat',
@@ -7,9 +8,15 @@ export const MENU_BUTTONS = {
   REPORT: '📊 Hisobot',
   GOALS: '🎯 Maqsadlar',
   SETTINGS: '⚙️ Sozlamalar',
+  SUPPORT: '💬 Yordam / Aloqa',
 } as const;
 
 export type ReportPeriodKey = 'today' | 'week' | 'month';
+
+const UZS_BUDGET_PRESETS = [1_000_000, 1_500_000, 2_000_000, 3_000_000];
+const USD_BUDGET_PRESETS = [100, 200, 300, 500];
+const START_DAY_PRESETS = [1, 5, 10, 15, 20, 25];
+const REMINDER_HOUR_PRESETS = [19, 20, 21, 22];
 
 export function buildMainMenuKeyboard(): Keyboard {
   return new Keyboard()
@@ -20,6 +27,7 @@ export function buildMainMenuKeyboard(): Keyboard {
     .text(MENU_BUTTONS.GOALS)
     .row()
     .text(MENU_BUTTONS.SETTINGS)
+    .text(MENU_BUTTONS.SUPPORT)
     .resized()
     .persistent();
 }
@@ -82,4 +90,133 @@ export function buildReportPeriodKeyboard(active?: ReportPeriodKey): InlineKeybo
     .text(label('today', 'Bugun'), 'rep:today')
     .text(label('week', 'Shu hafta'), 'rep:week')
     .text(label('month', 'Shu oy'), 'rep:month');
+}
+
+export function buildOnboardingRestartKeyboard(): InlineKeyboard {
+  return new InlineKeyboard().text('🔄 Qayta sozlash', 'ob:restart');
+}
+
+export function buildCurrencyKeyboard(prefix: 'ob' | 'set'): InlineKeyboard {
+  const kb = new InlineKeyboard()
+    .text("🇺🇿 So'm (UZS)", `${prefix}:cur:UZS`)
+    .text('🇺🇸 Dollar (USD)', `${prefix}:cur:USD`);
+
+  if (prefix === 'set') {
+    kb.row().text('⬅️ Orqaga', 'set:menu');
+  }
+
+  return kb;
+}
+
+export function buildBudgetPresetsKeyboard(
+  prefix: 'ob' | 'set',
+  currency: CurrencyCode,
+): InlineKeyboard {
+  const presets = currency === 'USD' ? USD_BUDGET_PRESETS : UZS_BUDGET_PRESETS;
+  const kb = new InlineKeyboard();
+
+  presets.forEach((amount, idx) => {
+    kb.text(formatCurrency(amount, currency), `${prefix}:bgt:${amount}`);
+    if (idx % 2 === 1) {
+      kb.row();
+    }
+  });
+
+  if (prefix === 'set') {
+    kb.text('⬅️ Orqaga', 'set:menu');
+  }
+
+  return kb;
+}
+
+export function buildStartDayKeyboard(prefix: 'ob' | 'set'): InlineKeyboard {
+  const kb = new InlineKeyboard();
+
+  START_DAY_PRESETS.forEach((day, idx) => {
+    kb.text(`${day}-kun`, `${prefix}:day:${day}`);
+    if (idx % 3 === 2) {
+      kb.row();
+    }
+  });
+
+  if (prefix === 'set') {
+    kb.text('⬅️ Orqaga', 'set:menu');
+  }
+
+  return kb;
+}
+
+export function buildReminderHourKeyboard(prefix: 'ob' | 'set'): InlineKeyboard {
+  const kb = new InlineKeyboard();
+
+  REMINDER_HOUR_PRESETS.forEach((hour, idx) => {
+    kb.text(`${String(hour).padStart(2, '0')}:00`, `${prefix}:rem:${hour}`);
+    if (idx % 2 === 1) {
+      kb.row();
+    }
+  });
+
+  kb.text("🔕 Eslatmasiz", `${prefix}:rem:off`);
+
+  if (prefix === 'set') {
+    kb.row().text('⬅️ Orqaga', 'set:menu');
+  }
+
+  return kb;
+}
+
+export function buildSettingsKeyboard(supportUsername: string | null): InlineKeyboard {
+  const kb = new InlineKeyboard()
+    .text('💵 Oylik byudjet', 'set:budget')
+    .text('💱 Valyuta', 'set:currency')
+    .row()
+    .text('📅 Boshlanish kuni', 'set:start_day')
+    .text('⏰ Eslatma vaqti', 'set:reminder')
+    .row();
+
+  if (supportUsername) {
+    kb.url('💬 Yordam / Aloqa', `https://t.me/${supportUsername}`);
+  } else {
+    kb.text('💬 Yordam / Aloqa', 'set:support');
+  }
+
+  kb.row().text("🗑 Barcha ma'lumotlarni o'chirish", 'del:step1');
+  return kb;
+}
+
+export function buildSupportKeyboard(supportUsername: string | null): InlineKeyboard | undefined {
+  if (!supportUsername) {
+    return undefined;
+  }
+  return new InlineKeyboard().url('💬 Adminga yozish', `https://t.me/${supportUsername}`);
+}
+
+export function buildDeleteStep1Keyboard(): InlineKeyboard {
+  return new InlineKeyboard()
+    .text('⚠️ Ha, davom etish', 'del:step2')
+    .text('❌ Bekor qilish', 'del:cancel');
+}
+
+export function buildDeleteStep2Keyboard(): InlineKeyboard {
+  return new InlineKeyboard()
+    .text("🗑 HA, HAMMASINI O'CHIRISH", 'del:confirm')
+    .row()
+    .text("❌ Yo'q, qoldirish", 'del:cancel');
+}
+
+export function buildAdminMenuKeyboard(): InlineKeyboard {
+  return new InlineKeyboard()
+    .text('🔄 Statistikani yangilash', 'adm:refresh')
+    .row()
+    .text("📢 E'lon yuborish (Broadcast)", 'adm:broadcast');
+}
+
+export function buildAdminBroadcastCancelKeyboard(): InlineKeyboard {
+  return new InlineKeyboard().text('❌ Bekor qilish', 'adm:cancel');
+}
+
+export function buildAdminBroadcastConfirmKeyboard(): InlineKeyboard {
+  return new InlineKeyboard()
+    .text('✅ Barchaga yuborish', 'adm:broadcast_send')
+    .text('❌ Bekor qilish', 'adm:cancel');
 }

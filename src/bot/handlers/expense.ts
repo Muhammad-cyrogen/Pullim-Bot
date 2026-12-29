@@ -1,4 +1,5 @@
 import type { Context } from 'grammy';
+import type { CurrencyCode } from '../../db/schema.js';
 import { formatCategoryLabel } from '../../services/categories.js';
 import { parseAmountOnly, parseExpenseText } from '../../services/expense-parser.js';
 import {
@@ -7,23 +8,28 @@ import {
   updateTransactionDetails,
   type TransactionWithCategory,
 } from '../../services/transactions.js';
+import { getUserByTelegramId } from '../../services/users.js';
 import { formatCurrency } from '../../utils/format.js';
 import {
   buildCancelFlowKeyboard,
   buildExpenseActionsKeyboard,
 } from '../keyboards.js';
 import { clearUserState, getUserState } from '../state.js';
+import { handleAdminTextInput } from './admin.js';
+import { handleOnboardingTextInput } from './onboarding.js';
+import { handleSettingsTextInput } from './settings.js';
 
 export function formatExpenseCard(
   tx: TransactionWithCategory,
   header = '✅ Saqlandi',
+  currency: CurrencyCode = 'UZS',
 ): string {
   return [
     header,
     '',
     `${formatCategoryLabel(tx.category)}`,
     `📝 ${tx.title}`,
-    `💵 ${formatCurrency(tx.amount)}`,
+    `💵 ${formatCurrency(tx.amount, currency)}`,
   ].join('\n');
 }
 
@@ -36,6 +42,19 @@ export async function handleExpenseMessage(ctx: Context): Promise<void> {
   }
 
   const pending = getUserState(from.id);
+
+  // 0. Faol admin, onboarding yoki sozlamalar matn oqimlari
+  if (pending) {
+    if (await handleAdminTextInput(ctx, pending, text)) {
+      return;
+    }
+    if (await handleOnboardingTextInput(ctx, pending, text)) {
+      return;
+    }
+    if (await handleSettingsTextInput(ctx, pending, text)) {
+      return;
+    }
+  }
 
   // 1. Tugma orqali xarajat kiritish oqimi: kategoriya tanlangan, nom/summa kutilmoqda
   if (pending?.mode === 'add_expense_input') {
@@ -67,8 +86,10 @@ export async function handleExpenseMessage(ctx: Context): Promise<void> {
       type: 'expense',
       categoryId: pending.categoryId,
     });
+    const user = await getUserByTelegramId(from.id);
+    const currency = user?.currency ?? 'UZS';
 
-    await ctx.reply(formatExpenseCard(saved), {
+    await ctx.reply(formatExpenseCard(saved, '✅ Saqlandi', currency), {
       reply_markup: buildExpenseActionsKeyboard(saved.id),
     });
     return;
@@ -112,7 +133,9 @@ export async function handleExpenseMessage(ctx: Context): Promise<void> {
       return;
     }
 
-    const cardText = formatExpenseCard(updated, '✏️ Yangilandi');
+    const user = await getUserByTelegramId(from.id);
+    const currency = user?.currency ?? 'UZS';
+    const cardText = formatExpenseCard(updated, '✏️ Yangilandi', currency);
 
     try {
       await ctx.api.editMessageText(pending.chatId, pending.messageId, cardText, {
@@ -145,8 +168,10 @@ export async function handleExpenseMessage(ctx: Context): Promise<void> {
     amount: parsed.amount,
     type: 'expense',
   });
+  const user = await getUserByTelegramId(from.id);
+  const currency = user?.currency ?? 'UZS';
 
-  await ctx.reply(formatExpenseCard(saved), {
+  await ctx.reply(formatExpenseCard(saved, '✅ Saqlandi', currency), {
     reply_markup: buildExpenseActionsKeyboard(saved.id),
   });
 }

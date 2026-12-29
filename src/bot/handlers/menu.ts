@@ -6,6 +6,7 @@ import {
 } from '../keyboards.js';
 import { clearUserState } from '../state.js';
 import { handleReportMenu } from './report.js';
+import { handleSettingsMenu, handleSupportMenu } from './settings.js';
 
 export async function handleAddExpenseMenu(ctx: Context): Promise<void> {
   const userId = ctx.from?.id;
@@ -43,13 +44,4 @@ export async function handleGoalsMenu(ctx: Context): Promise<void> {
   );
 }
 
-export async function handleSettingsMenu(ctx: Context): Promise<void> {
-  if (ctx.from?.id) {
-    clearUserState(ctx.from.id);
-  }
-  await ctx.reply(
-    `⚙️ ${MENU_BUTTONS.SETTINGS} bo'limi keyingi bosqichda (oylik byudjet, valyuta va eslatma sozlamalari bilan) ishga tushadi.`,
-  );
-}
-
-export { handleReportMenu };
+export { handleReportMenu, handleSettingsMenu, handleSupportMenu };

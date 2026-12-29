@@ -7,6 +7,7 @@ import {
   type CurrencyCode,
 } from '../db/schema.js';
 import type { ReportPeriodKey } from '../bot/keyboards.js';
+import { assertValidTelegramUserId } from './transactions.js';
 import { formatCurrency } from '../utils/format.js';
 
 export const TASHKENT_OFFSET_MINUTES = 300; // UTC+5
@@ -178,6 +179,7 @@ export async function getExpenseReport(
   period: ReportPeriodKey,
   now: Date = new Date(),
 ): Promise<ExpenseReportSummary> {
+  assertValidTelegramUserId(telegramUserId);
   const db = getDb();
   const range = getReportDateRange(period, now);
 
